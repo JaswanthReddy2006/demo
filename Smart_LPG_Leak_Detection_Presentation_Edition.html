@@ -1,0 +1,3372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart LPG Leak Detection Device — 3D Patent Simulation</title>
+  <style>
+    /* =====================================================================
+       1. DESIGN TOKENS & DAYLIGHT-FIRST PRESENTATION THEME
+       ===================================================================== */
+    :root {
+      --bg-page: #f4f7fb;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --ok: #059669;
+      --ok-soft: #d1fae5;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =====================================================================
+       2. TOP HEADER & VIEW SWITCHER
+       ===================================================================== */
+    .app-shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 14px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .top-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+      flex-shrink: 0;
+    }
+
+    .brand-title h1 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .brand-title p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .nav-pills {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .nav-pill {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-pill.active {
+      background: #ffffff;
+      color: var(--accent);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-chip {
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .btn-chip:hover {
+      background: #f8fafc;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-chip.muted {
+      color: var(--text-light);
+      border-color: var(--border);
+    }
+
+    /* =====================================================================
+       3. HERO 3D CANVAS VIEWPORT
+       ===================================================================== */
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .stage-card {
+      position: relative;
+      background: radial-gradient(circle at 50% 35%, #ffffff 0%, #f1f5f9 65%, #e2e8f0 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      height: clamp(410px, 58vh, 620px);
+      width: 100%;
+    }
+
+    #simCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #simCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* Floating Stage HUD Overlays */
+    .hud-top-left {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .stage-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(8px);
+      width: fit-content;
+    }
+
+    .stage-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.2);
+    }
+
+    .stage-badge.stage-1 { color: var(--ok); border-color: #a7f3d0; }
+    .stage-badge.stage-1 .stage-dot { background: var(--ok); }
+    .stage-badge.stage-2 { color: var(--warn); border-color: #fde68a; }
+    .stage-badge.stage-2 .stage-dot { background: var(--warn); animation: pulseDot 0.7s infinite; }
+    .stage-badge.stage-3 { color: var(--danger); border-color: #fecaca; }
+    .stage-badge.stage-3 .stage-dot { background: var(--danger); box-shadow: 0 0 10px var(--danger); }
+    .stage-badge.stage-off { color: #334155; border-color: #cbd5e1; }
+    .stage-badge.stage-off .stage-dot { background: #64748b; box-shadow: none; }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
+
+    .logic-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(8px);
+      width: fit-content;
+    }
+
+    .logic-pill .tag {
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .logic-pill.ok .tag { background: var(--ok-soft); color: var(--ok); }
+    .logic-pill.warn .tag { background: var(--warn-soft); color: var(--warn); }
+    .logic-pill.danger .tag { background: var(--danger-soft); color: var(--danger); }
+
+    .hud-top-right {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      z-index: 5;
+    }
+
+    .cam-btn {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: all 0.15s ease;
+    }
+
+    .cam-btn:hover, .cam-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .drag-hint {
+      position: absolute;
+      bottom: 12px;
+      left: 14px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-light);
+      background: rgba(255, 255, 255, 0.82);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      pointer-events: none;
+    }
+
+    /* Timed Sequence Progress Banner */
+    .seq-banner {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      width: min(520px, calc(100% - 28px));
+      box-shadow: var(--shadow-lg);
+      transition: all 0.25s ease;
+      z-index: 6;
+    }
+
+    .seq-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .seq-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      gap: 10px;
+    }
+
+    .seq-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      overflow: hidden;
+    }
+
+    .seq-fill {
+      height: 100%;
+      width: 0%;
+      background: #ef4444;
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+
+    /* MQTT Push Notification Toast (Stage 3) */
+    .mqtt-toast {
+      position: absolute;
+      top: 62px;
+      right: 14px;
+      width: 265px;
+      background: rgba(15, 23, 42, 0.95);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 11px 13px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      transform: translateX(300px);
+      opacity: 0;
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 7;
+      pointer-events: none;
+    }
+
+    .mqtt-toast.show {
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    .mqtt-toast-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #fca5a5;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .mqtt-toast-body {
+      font-size: 12px;
+      line-height: 1.35;
+      color: #f1f5f9;
+    }
+
+    /* Outcome Modal Overlay (Inside Stage Card) */
+    .outcome-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 10;
+    }
+
+    .outcome-overlay.show {
+      display: flex;
+    }
+
+    .outcome-card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 26px 28px;
+      max-width: 460px;
+      width: 100%;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+      border: 2px solid var(--border);
+    }
+
+    .outcome-card.blasted { border-color: #ef4444; }
+    .outcome-card.safe { border-color: #10b981; }
+    .outcome-card.burnout { border-color: #f59e0b; }
+
+    .outcome-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      margin: 0 auto 12px;
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      font-weight: 800;
+    }
+
+    .outcome-card.blasted .outcome-icon { background: var(--danger-soft); color: var(--danger); }
+    .outcome-card.safe .outcome-icon { background: var(--ok-soft); color: var(--ok); }
+    .outcome-card.burnout .outcome-icon { background: var(--warn-soft); color: var(--warn); }
+
+    .outcome-card h2 {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .outcome-card.blasted h2 { color: var(--danger); }
+    .outcome-card.safe h2 { color: var(--ok); }
+    .outcome-card.burnout h2 { color: var(--warn); }
+
+    .outcome-card p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+
+    .btn-reset-big {
+      border: none;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 12px 24px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-reset-big:hover {
+      background: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    /* =====================================================================
+       4. CONTROL DOCK & LIVE TELEMETRY GRID
+       ===================================================================== */
+    .control-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr 1.15fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 1080px) {
+      .control-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .control-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      padding: 9px 8px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .preset-btn span {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-light);
+      margin-top: 2px;
+    }
+
+    .preset-btn:hover { border-color: var(--accent); background: #ffffff; }
+    .preset-btn.active-1 { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+    .preset-btn.active-2 { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
+    .preset-btn.active-3 { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .slider-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--accent);
+      min-width: 82px;
+      text-align: right;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      height: 6px;
+      cursor: pointer;
+    }
+
+    .env-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding-top: 4px;
+      border-top: 1px dashed var(--border);
+    }
+
+    /* Toggle Switches */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .toggle-info strong {
+      display: block;
+      font-size: 13px;
+      color: var(--text-main);
+    }
+
+    .toggle-info small {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .switch {
+      position: relative;
+      width: 48px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: #cbd5e1;
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+
+    .switch-slider::before {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      left: 3px;
+      bottom: 3px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      transition: 0.2s;
+    }
+
+    .switch input:checked + .switch-slider.safe-sw { background: var(--ok); }
+    .switch input:checked + .switch-slider.danger-sw { background: var(--danger); }
+    .switch input:checked + .switch-slider::before { transform: translateX(22px); }
+
+    /* Tachometer & Telemetry */
+    .tach-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .tach-svg {
+      width: 132px;
+      height: 86px;
+      flex-shrink: 0;
+    }
+
+    .telemetry-list {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .tel-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .tel-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-light);
+      text-transform: uppercase;
+    }
+
+    .tel-val {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mini-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .mini-pill.on-ok { background: var(--ok-soft); color: var(--ok); border-color: #a7f3d0; }
+    .mini-pill.on-warn { background: var(--warn-soft); color: var(--warn); border-color: #fde68a; }
+    .mini-pill.on-danger { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+
+    /* =====================================================================
+       5. TAB 2: ACTIVE VS. PASSIVE DETECTION RACE
+       ===================================================================== */
+    .race-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .race-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .race-header h2 {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .race-header p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .race-controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 9px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+    }
+
+    .btn-primary:hover { background: #0369a1; }
+
+    .race-canvas-box {
+      width: 100%;
+      height: clamp(340px, 48vh, 480px);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: #f8fafc;
+    }
+
+    #raceCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .race-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .race-stats { grid-template-columns: 1fr; }
+    }
+
+    .race-stat-card {
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .race-stat-card.active-side { border-left: 4px solid var(--ok); }
+    .race-stat-card.passive-side { border-left: 4px solid var(--danger); }
+
+    .race-time {
+      font-size: 24px;
+      font-weight: 900;
+    }
+  
+
+    /* =====================================================================
+       PRESENTATION EDITION — BRIGHT, EDITORIAL ENGINEERING UI
+       The simulation logic above is intentionally kept intact.
+       ===================================================================== */
+    :root {
+      --bg-page: #f5f7f3;
+      --bg-card: #ffffff;
+      --bg-subtle: #f7f8fb;
+      --border: #e7e9ef;
+      --border-strong: #d7dbe5;
+      --text-main: #26334a;
+      --text-muted: #66728a;
+      --text-light: #8791a5;
+      --accent: #7568d9;
+      --accent-soft: #eeebff;
+      --ok: #159b83;
+      --ok-soft: #e1f6ef;
+      --warn: #d8912f;
+      --warn-soft: #fff3dd;
+      --danger: #df6670;
+      --danger-soft: #fff0f0;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 11px;
+      --shadow-sm: 0 5px 18px rgba(66, 75, 104, 0.055);
+      --shadow-md: 0 14px 34px rgba(66, 75, 104, 0.085);
+      --shadow-lg: 0 24px 65px rgba(66, 75, 104, 0.15);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      color: var(--text-main);
+      background:
+        radial-gradient(ellipse at 8% 2%, rgba(205, 244, 230, .58), transparent 27rem),
+        radial-gradient(ellipse at 96% 10%, rgba(226, 219, 255, .52), transparent 31rem),
+        linear-gradient(180deg, #fbfcfa 0%, #f3f5f8 100%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: -.01em;
+    }
+
+    .app-shell {
+      max-width: 1540px;
+      padding: 20px 26px 34px;
+      gap: 20px;
+    }
+
+    .top-bar {
+      position: relative;
+      border: 1px solid rgba(225, 228, 237, .9);
+      border-radius: 20px;
+      padding: 14px 18px;
+      gap: 14px 20px;
+      background: rgba(255,255,255,.88);
+      box-shadow: 0 8px 28px rgba(62, 70, 98, .065);
+      backdrop-filter: blur(18px);
+    }
+    .top-bar::before {
+      content: "";
+      position: absolute;
+      height: 3px;
+      left: 22px;
+      right: 22px;
+      top: 0;
+      border-radius: 0 0 10px 10px;
+      background: linear-gradient(90deg, #72d4b4, #8b80e5 55%, #f2b38d);
+      opacity: .9;
+    }
+    .brand { min-width: 245px; gap: 13px; }
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      background: linear-gradient(145deg, #4fc5a5 0%, #279d91 100%);
+      box-shadow: 0 8px 18px rgba(39,157,145,.22), inset 0 1px 0 rgba(255,255,255,.4);
+      font-size: 14px;
+      letter-spacing: .04em;
+    }
+    .brand-title h1 {
+      font-size: 15px;
+      font-weight: 850;
+      letter-spacing: -.035em;
+      color: #2b3850;
+    }
+    .brand-title p {
+      font-size: 9px;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+      color: #8a94a7;
+      font-weight: 750;
+      margin-top: 4px;
+    }
+    .nav-pills {
+      background: #f4f3fa;
+      border: 1px solid #ebe9f4;
+      padding: 5px;
+      border-radius: 14px;
+      gap: 5px;
+    }
+    .nav-pill {
+      padding: 10px 15px;
+      border-radius: 10px;
+      color: #737d91;
+      font-size: 12px;
+      font-weight: 750;
+      transition: background .2s ease, color .2s ease, transform .2s ease, box-shadow .2s ease;
+    }
+    .nav-pill:hover { color: var(--accent); }
+    .nav-pill.active {
+      color: #6559c6;
+      background: #fff;
+      box-shadow: 0 3px 10px rgba(79, 76, 125, .1);
+    }
+    .top-actions { gap: 7px; }
+    .btn-chip {
+      border: 1px solid #e5e7ef;
+      background: #fff;
+      color: #5c6880;
+      font-size: 11.5px;
+      font-weight: 750;
+      padding: 9px 12px;
+      border-radius: 11px;
+      box-shadow: 0 2px 7px rgba(51,61,89,.035);
+    }
+    .btn-chip:hover {
+      background: #f7f5ff;
+      border-color: #d5cffb;
+      color: #6559c6;
+      transform: translateY(-1px);
+    }
+    .reset-chip { color: #7465ce; border-color: #ded9fb; background: #f8f6ff; }
+    .focus-chip { color: #168c79; border-color: #cceee4; background: #f2fbf7; }
+.section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 16px;
+      padding: 0 3px;
+    }
+    .section-kicker { color: #9a91dc; font-size: 9px; font-weight: 850; letter-spacing: .16em; }
+    .section-heading h2 { margin-top: 4px; color: #344158; font-size: 20px; letter-spacing: -.04em; font-weight: 850; }
+    .section-heading p { color: #8a94a7; font-size: 11px; line-height: 1.55; text-align: right; }
+
+    .tab-panel.active { gap: 13px; }
+    .section-heading { margin: 0 2px 1px; }
+    .section-heading h2 { font-size: 18px; }
+    .section-heading p { max-width: 420px; }
+    .stage-card {
+      height: clamp(430px, 57vh, 660px);
+      border: 1px solid #e4e7ee;
+      border-radius: 23px;
+      background:
+        radial-gradient(ellipse at 50% 34%, rgba(255,255,255,1) 0%, rgba(250,251,253,.98) 54%, rgba(239,244,246,.96) 100%);
+      box-shadow: 0 16px 42px rgba(62,73,100,.09);
+    }
+    #simCanvas { outline: none; }
+    .hud-top-left { top: 18px; left: 18px; gap: 9px; }
+    .stage-badge {
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 11px;
+      letter-spacing: .015em;
+      box-shadow: 0 5px 16px rgba(45,58,80,.07);
+    }
+    .stage-dot { width: 8px; height: 8px; }
+    .logic-pill {
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-size: 10px;
+      box-shadow: 0 5px 16px rgba(45,58,80,.055);
+    }
+    .logic-pill .tag { border-radius: 5px; padding: 3px 7px; font-size: 9px; }
+    .hud-top-right { top: 18px; right: 18px; gap: 5px; }
+    .cam-btn {
+      border-color: #e3e5ed;
+      border-radius: 9px;
+      background: rgba(255,255,255,.92);
+      color: #68748b;
+      padding: 8px 11px;
+      font-size: 10px;
+      box-shadow: 0 3px 9px rgba(52,62,88,.045);
+    }
+    .cam-btn:hover, .cam-btn.active {
+      background: #7669d7;
+      border-color: #7669d7;
+      color: #fff;
+      box-shadow: 0 5px 13px rgba(118,105,215,.2);
+    }
+    .drag-hint {
+      bottom: 16px;
+      left: 17px;
+      border: 1px solid rgba(224,228,237,.9);
+      background: rgba(255,255,255,.9);
+      color: #7b879c;
+      padding: 7px 11px;
+      font-size: 10px;
+      box-shadow: 0 3px 9px rgba(52,62,88,.04);
+    }
+    .seq-banner {
+      background: rgba(255,255,255,.96);
+      color: #45526a;
+      border: 1px solid #e5e7ef;
+      box-shadow: 0 14px 38px rgba(58,68,96,.15);
+      border-radius: 14px;
+      backdrop-filter: blur(12px);
+    }
+    .seq-track { background: #edf0f5; }
+    .seq-fill { background: #df6b77; }
+    .mqtt-toast {
+      top: 72px;
+      width: min(290px, calc(100% - 28px));
+      border: 1px solid #f4c9ca;
+      background: rgba(255,255,255,.97);
+      color: #47536a;
+      box-shadow: 0 14px 38px rgba(76,57,76,.14);
+    }
+    .mqtt-toast-head { color: #d65e68; }
+    .mqtt-toast-body { color: #69748a; }
+    .outcome-overlay { background: rgba(241,244,249,.76); backdrop-filter: blur(12px); }
+    .outcome-card {
+      border: 1px solid #e3e6ed;
+      border-radius: 23px;
+      box-shadow: 0 24px 70px rgba(54,65,93,.18);
+    }
+    .btn-reset-big {
+      background: linear-gradient(135deg, #8175e3, #6f63ce);
+      box-shadow: 0 7px 18px rgba(112,99,206,.2);
+      border-radius: 11px;
+    }
+    .btn-reset-big:hover { background: #5e53bd; }
+
+    .control-grid { grid-template-columns: 1.2fr 1fr 1.16fr; gap: 16px; }
+    .panel-card {
+      position: relative;
+      border: 1px solid #e7e9f0;
+      border-radius: 19px;
+      padding: 19px 19px 18px;
+      gap: 15px;
+      box-shadow: 0 7px 24px rgba(62,72,97,.055);
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+    }
+    .panel-card:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(62,72,97,.085); border-color: #dfe2ed; }
+    .panel-title {
+      color: #758198;
+      font-size: 10px;
+      letter-spacing: .11em;
+    }
+    .panel-title > span:last-child { color: #9389d7; letter-spacing: .02em; }
+    .preset-row { gap: 7px; }
+    .preset-btn {
+      min-height: 57px;
+      border: 1px solid #e5e7ee;
+      background: #fafbfc;
+      color: #536078;
+      padding: 10px 7px;
+      border-radius: 12px;
+      font-size: 10.5px;
+      line-height: 1.25;
+    }
+    .preset-btn span { font-size: 9px; color: #9099aa; }
+    .preset-btn:hover { border-color: #c9c2f5; background: #fbfaff; transform: translateY(-1px); }
+    .preset-btn.active-1 { background: #e8f8f1; border-color: #a7e4d1; color: #17866f; }
+    .preset-btn.active-2 { background: #fff5e4; border-color: #f2d7a3; color: #ae7928; }
+    .preset-btn.active-3 { background: #fff0f0; border-color: #f3c2c6; color: #cb5965; }
+    .slider-head { color: #58657c; font-size: 11.5px; }
+    .slider-val { color: #7669d7; font-size: 14px; }
+    input[type="range"] { accent-color: #7a6ddd; height: 7px; }
+    .env-row { border-top-color: #eceef3; }
+    .toggle-row {
+      border: 1px solid #e9ebf1;
+      background: linear-gradient(110deg, #fbfcfd, #f8f9fc);
+      border-radius: 13px;
+      padding: 12px 13px;
+    }
+    .toggle-info strong { color: #43516a; font-size: 11.5px; line-height: 1.35; }
+    .toggle-info small { color: #8792a5; font-size: 10px; line-height: 1.45; }
+    .switch { width: 46px; height: 25px; }
+    .switch-slider { background: #d9deea; }
+    .switch-slider::before { width: 19px; height: 19px; box-shadow: 0 2px 5px rgba(50,60,85,.16); }
+    .switch input:checked + .switch-slider.safe-sw { background: #23ab8e; }
+    .switch input:checked + .switch-slider.danger-sw { background: #e2767d; }
+    .switch input:checked + .switch-slider::before { transform: translateX(21px); }
+    .tel-box {
+      border: 1px solid #e9ebf2;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #fcfcfe, #f7f8fb);
+      padding: 10px 11px;
+    }
+    .tel-label { color: #8b95a8; font-size: 9px; letter-spacing: .055em; }
+    .tel-val { color: #43516a; font-size: 13px; }
+    .mini-pill {
+      border: 1px solid #e7e9ef;
+      background: #f5f6f9;
+      color: #778297;
+      font-size: 9.5px;
+      padding: 5px 8px;
+    }
+    .mini-pill.on-ok { background: #e7f7f1; color: #198b75; border-color: #c9ecdf; }
+    .mini-pill.on-warn { background: #fff5e5; color: #a9772c; border-color: #f4e0b8; }
+    .mini-pill.on-danger { background: #fff0f0; color: #c75d68; border-color: #f5d0d3; }
+
+    .race-card {
+      border: 1px solid #e6e8ef;
+      border-radius: 22px;
+      padding: 22px;
+      gap: 17px;
+      box-shadow: var(--shadow-md);
+    }
+    .race-header h2 { color: #344158; font-size: 19px; letter-spacing: -.035em; }
+    .race-header p { margin-top: 6px; color: #7d889c; font-size: 11.5px; line-height: 1.6; max-width: 760px; }
+    .race-controls { align-items: center; gap: 8px; }
+    .btn-primary {
+      background: linear-gradient(135deg, #7f73e2, #6d62ce);
+      box-shadow: 0 6px 14px rgba(112,99,206,.18);
+      border-radius: 11px;
+      padding: 11px 16px;
+      font-size: 11.5px;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .btn-primary:hover { background: #6258c1; transform: translateY(-1px); box-shadow: 0 8px 18px rgba(112,99,206,.23); }
+    .race-canvas-box {
+      height: clamp(390px, 50vh, 520px);
+      border: 1px solid #e6e9ef;
+      border-radius: 17px;
+      background: linear-gradient(145deg, #fbfdfc, #fbfaff);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.9);
+    }
+    .race-stat-card strong { color: #3f4d65; }
+    .race-stat-card > div:first-child > div { line-height: 1.5; }
+    .race-stat-card.active-side .race-time { color: #17977d !important; }
+    .race-stat-card.passive-side .race-time { color: #d86c77 !important; }
+    .race-stat-card {
+      padding: 17px 18px;
+      border: 1px solid #e8eaf0;
+      border-radius: 15px;
+      background: #fbfcfd;
+    }
+    .race-stat-card.active-side { border-left: 4px solid #34b596; background: linear-gradient(100deg, #f2fbf7, #fff); }
+    .race-stat-card.passive-side { border-left: 4px solid #e47d83; background: linear-gradient(100deg, #fff6f5, #fff); }
+    .race-time { font-size: 27px; letter-spacing: -.05em; }
+    .app-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      padding: 4px 4px 0;
+      color: #9aa3b3;
+      font-size: 9px;
+      font-weight: 750;
+      letter-spacing: .08em;
+    }
+    .app-footer strong { color: #7c72c7; }
+    .app-footer i { color: #c4c9d4; font-style: normal; margin: 0 3px; }
+
+    button, input, label { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, input:focus-visible, .switch:focus-within .switch-slider {
+      outline: 3px solid rgba(124,111,220,.24);
+      outline-offset: 3px;
+    }
+    button { font-family: inherit; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+    @media (max-width: 1100px) {
+      .top-bar { justify-content: center; }
+      .brand { flex: 1 1 100%; }
+      .nav-pills { order: 2; }
+      .top-actions { order: 3; }
+      .control-grid { grid-template-columns: 1fr 1fr; }
+      .control-grid .panel-card:last-child { grid-column: 1 / -1; }
+    }
+    @media (max-width: 760px) {
+      .app-shell { padding: 12px 12px 24px; gap: 14px; }
+      .top-bar { padding: 14px; justify-content: flex-start; }
+      .brand { min-width: 0; }
+      .brand-title h1 { font-size: 14px; }
+      .brand-title p { font-size: 8px; letter-spacing: .08em; }
+      .nav-pills { width: 100%; display: grid; grid-template-columns: 1fr 1fr; order: 2; }
+      .nav-pill { padding: 10px 7px; font-size: 10px; }
+      .top-actions { width: 100%; order: 3; }
+      .top-actions .btn-chip { flex: 1; justify-content: center; }
+      .section-heading { align-items: flex-start; flex-direction: column; gap: 5px; }
+      .section-heading p { text-align: left; max-width: none; }
+      .stage-card { height: 510px; min-height: 510px; }
+      .hud-top-left { top: 11px; left: 10px; max-width: calc(100% - 20px); }
+      .stage-badge { font-size: 9px; padding: 7px 9px; max-width: 100%; }
+      .logic-pill { font-size: 8px; max-width: 100%; }
+      .hud-top-right { top: auto; bottom: 48px; left: 10px; right: 10px; justify-content: center; }
+      .cam-btn { font-size: 9px; padding: 7px 8px; }
+      .drag-hint { left: 10px; right: 10px; bottom: 10px; text-align: center; font-size: 8px; }
+      .mqtt-toast { top: 104px; right: 10px; }
+      .control-grid { grid-template-columns: 1fr; }
+      .control-grid .panel-card:last-child { grid-column: auto; }
+      .panel-card { padding: 16px; }
+      .tach-wrap { align-items: flex-start; }
+      .race-card { padding: 15px; }
+      .race-header { align-items: flex-start; }
+      .race-controls { width: 100%; }
+      .race-controls button { flex: 1; }
+      .race-canvas-box { height: 570px; }
+      .race-stats { grid-template-columns: 1fr; }
+      .app-footer { font-size: 8px; }
+    }
+    @media (max-width: 420px) {
+      .preset-row { grid-template-columns: 1fr; }
+      .preset-btn { min-height: 43px; }
+      .env-row { gap: 9px; }
+      .tach-wrap { flex-direction: column; }
+      .telemetry-list { width: 100%; }
+      .cam-btn { flex: 1; }
+    }
+    body.focus-layout .app-shell { max-width: 1740px; padding-top: 12px; }
+    body.focus-layout .stage-card { height: clamp(560px, 72vh, 850px); }
+    body.focus-layout .section-heading { margin-top: 2px; }
+
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-badge">LPG</div>
+        <div class="brand-title">
+          <h1>Smart LPG Leak Detection</h1>
+          <p>INTERACTIVE 3D PATENT SIMULATION · ENGINEERING DEMONSTRATION</p>
+        </div>
+      </div>
+
+      <nav class="nav-pills" aria-label="Simulation Modes">
+        <button class="nav-pill active" id="tabBtnLive" type="button">Live 3D System Simulation</button>
+        <button class="nav-pill" id="tabBtnRace" type="button">Active vs. Passive Race</button>
+      </nav>
+
+      <div class="top-actions">
+        <button class="btn-chip focus-chip" id="focusLayoutBtn" type="button" aria-pressed="false" title="Enlarge the model for presenting">⛶ Focus layout</button>
+        <button class="btn-chip" id="audioToggleBtn" type="button">🔊 Audio: ON</button>
+        <button class="btn-chip reset-chip" id="resetTopBtn" type="button">↺ Reset system</button>
+      </div>
+    </header>
+
+    <!-- TAB 1: LIVE 3D SYSTEM SIMULATION -->
+    <main class="tab-panel active" id="tabLive">
+      <div class="section-heading">
+        <div><span class="section-kicker">01 / SYSTEM MODEL</span><h2>Inside the detection system</h2></div>
+        <p>Drag to orbit the model. Use the camera presets to inspect key hardware.</p>
+      </div>
+      <section class="stage-card" id="stageCard">
+        <canvas id="simCanvas"></canvas>
+
+        <!-- Top-Left Status HUD -->
+        <div class="hud-top-left">
+          <div class="stage-badge stage-1" id="stageBadge">
+            <span class="stage-dot"></span>
+            <span id="stageBadgeText">STAGE 1 — NORMAL (&lt; 400 ppm)</span>
+          </div>
+          <div class="logic-pill ok" id="logicPill">
+            <span class="tag" id="logicTag">SAFE</span>
+            <span id="logicTitle">CASE A: NORMAL BASELINE</span>
+          </div>
+        </div>
+
+        <!-- Top-Right 3D Camera Controls -->
+        <div class="hud-top-right">
+          <button class="cam-btn active" data-cam="iso" type="button">3D Cutaway</button>
+          <button class="cam-btn" data-cam="front" type="button">Front View</button>
+          <button class="cam-btn" data-cam="fans" type="button">Close-Up Fans</button>
+          <button class="cam-btn" data-cam="reset" type="button">Reset View</button>
+        </div>
+
+        <!-- MQTT Mobile Push Toast (Stage 3) -->
+        <div class="mqtt-toast" id="mqttToast">
+          <div class="mqtt-toast-head">
+            <span>📱 ESP8266 MQTT ALERT</span>
+            <span>NOW</span>
+          </div>
+          <div class="mqtt-toast-body" id="mqttBody">
+            CRITICAL LPG LEAK DETECTED (&gt;1,000 ppm). Room AC Exhaust locked ON via spark-proof relay.
+          </div>
+        </div>
+
+        <!-- Timed Safety / Ignition Countdown Banner -->
+        <div class="seq-banner" id="seqBanner">
+          <div class="seq-head">
+            <span id="seqTitle">Evaluating Fault Containment...</span>
+            <span class="tabular" id="seqTimerTxt">0.0s / 3.8s</span>
+          </div>
+          <div class="seq-track">
+            <div class="seq-fill" id="seqBarFill"></div>
+          </div>
+        </div>
+
+        <div class="drag-hint">Drag to orbit · 1 / 2 / 3 = gas stages · B = thermal baffle · 4 = MCU fault</div>
+
+        <!-- Outcome Modal Overlay -->
+        <div class="outcome-overlay" id="outcomeOverlay">
+          <div class="outcome-card safe" id="outcomeCard">
+            <div class="outcome-icon" id="outcomeIcon">🛡️</div>
+            <h2 id="outcomeTitle">ONLY SYSTEM FAILURE — HOUSE IS SAFE</h2>
+            <p id="outcomeDesc">
+              The 16 mm hermetic thermal baffle contained the lower-bay microcontroller short circuit and prevented sparks from reaching the upper LPG chamber.
+            </p>
+            <button class="btn-reset-big" id="outcomeResetBtn" type="button">Click to Reset Simulation</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTROL DOCK & LIVE TELEMETRY -->
+      <section class="control-grid">
+        <!-- Column 1: LPG & Environment Controls -->
+        <div class="panel-card">
+          <div class="panel-title">
+            <span>Gas Concentration &amp; Stage Presets</span>
+            <span class="tabular" id="lelRatioTxt">0.0% LEL</span>
+          </div>
+
+          <div class="preset-row">
+            <button class="preset-btn active-1" id="preset1Btn" type="button">
+              1 • Normal
+              <span>120 ppm</span>
+            </button>
+            <button class="preset-btn" id="preset2Btn" type="button">
+              2 • Pre-Alarm
+              <span>650 ppm (Silent)</span>
+            </button>
+            <button class="preset-btn" id="preset3Btn" type="button">
+              3 • Critical
+              <span>1450 ppm (Buzzer)</span>
+            </button>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-head">
+              <label for="ppmSlider">LPG Concentration (MQ-6)</label>
+              <span class="slider-val tabular" id="ppmValTxt">120 ppm</span>
+            </div>
+            <input type="range" id="ppmSlider" min="0" max="2000" step="10" value="120" />
+          </div>
+
+          <div class="env-row">
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="tempSlider">DHT Temp</label>
+                <span class="tabular" id="tempValTxt" style="font-size:12.5px;color:#0284c7;">28°C</span>
+              </div>
+              <input type="range" id="tempSlider" min="15" max="55" step="1" value="28" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="humSlider">DHT Humidity</label>
+                <span class="tabular" id="humValTxt" style="font-size:12.5px;color:#0284c7;">52%</span>
+              </div>
+              <input type="range" id="humSlider" min="20" max="90" step="1" value="52" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Column 2: Safety Architecture Toggles -->
+        <div class="panel-card">
+          <div class="panel-title">
+            <span>Hardware Safety &amp; Fault Testing</span>
+            <span>8-Case Logic</span>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <strong>16 mm Hermetic Thermal Baffle (Key B)</strong>
+              <small id="baffleSubTxt">INSTALLED — Limits thermal transfer and isolates the lower bay</small>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="baffleToggle" checked />
+              <span class="switch-slider safe-sw"></span>
+            </label>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <strong>MCU Fault / Short Circuit (Key 4)</strong>
+              <small id="faultSubTxt">OFF — No electrical short-circuit event is being simulated</small>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="faultToggle" />
+              <span class="switch-slider danger-sw"></span>
+            </label>
+          </div>
+
+          <div class="status-strip">
+            <span class="mini-pill on-ok" id="pillGreenLed">Green LED: ON</span>
+            <span class="mini-pill" id="pillRedLed">Red LED: OFF</span>
+            <span class="mini-pill" id="pillRelay">Sealed Relay D5: OPEN</span>
+            <span class="mini-pill" id="pillBuzzer">Buzzer D4: SILENT</span>
+          </div>
+        </div>
+
+        <!-- Column 3: Live RPM Tachometer & Sensor Telemetry -->
+        <div class="panel-card">
+          <div class="panel-title">
+            <span>Proportional Fan RPM &amp; Telemetry</span>
+            <span class="tabular" id="chamberTempTxt">Chamber: 28.4°C</span>
+          </div>
+
+          <div class="tach-wrap">
+            <!-- Radial SVG Tachometer for Room AC Exhaust Fan -->
+            <svg class="tach-svg" viewBox="0 0 140 90" aria-label="Room Exhaust Fan RPM Tachometer">
+              <path d="M 16 76 A 54 54 0 0 1 124 76" fill="none" stroke="#e2e8f0" stroke-width="11" stroke-linecap="round" />
+              <path id="tachArc" d="M 16 76 A 54 54 0 0 1 124 76" fill="none" stroke="#0284c7" stroke-width="11" stroke-linecap="round"
+                    stroke-dasharray="169.6" stroke-dashoffset="169.6" />
+              <line id="tachNeedle" x1="70" y1="76" x2="26" y2="76" stroke="#0f172a" stroke-width="3" stroke-linecap="round" />
+              <circle cx="70" cy="76" r="5" fill="#0f172a" />
+              <text x="70" y="57" text-anchor="middle" font-size="16" font-weight="900" fill="#0f172a" class="tabular" id="tachRpmTxt">0</text>
+              <text x="70" y="69" text-anchor="middle" font-size="8.5" font-weight="700" fill="#64748b">EXHAUST RPM</text>
+            </svg>
+
+            <div class="telemetry-list">
+              <div class="tel-box">
+                <div class="tel-label">30mm Micro-Fan</div>
+                <div class="tel-val tabular" id="microRpmTxt">1,200 RPM</div>
+              </div>
+              <div class="tel-box">
+                <div class="tel-label">Airflow Velocity</div>
+                <div class="tel-val tabular" id="airflowTxt">0.8 m/s</div>
+              </div>
+              <div class="tel-box">
+                <div class="tel-label">Raw MQ-6 (A0)</div>
+                <div class="tel-val tabular" id="rawPpmTxt">120 ppm</div>
+              </div>
+              <div class="tel-box">
+                <div class="tel-label">DHT Compensated</div>
+                <div class="tel-val tabular" id="compPpmTxt">120 ppm</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 2: ACTIVE VS. PASSIVE DETECTION RACE -->
+    <main class="tab-panel" id="tabRace">
+      <section class="race-card">
+        <div class="race-header">
+          <div>
+            <h2>Active Downward Sampling vs. Traditional Passive Wall Detector</h2>
+            <p>Bench comparison at 0.5 m: Active forced convection (~1.6 s) vs. passive floor-pooling diffusion (~32 s + wall switch spark hazard).</p>
+          </div>
+          <div class="race-controls">
+            <button class="btn-primary" id="startRaceBtn" type="button">▶ Start Detection Race</button>
+            <button class="btn-chip" id="resetRaceBtn" type="button">↺ Reset Race</button>
+          </div>
+        </div>
+
+        <div class="race-canvas-box" id="raceCanvasBox">
+          <canvas id="raceCanvas"></canvas>
+        </div>
+
+        <div class="race-stats">
+          <div class="race-stat-card active-side">
+            <div>
+              <strong style="font-size:14px;">Our Patent Device (Cylinder-Mounted Active)</strong>
+              <div style="font-size:12px;color:#475569;margin-top:3px;" id="raceActiveStatus">Ready — Active intake at cylinder collar</div>
+            </div>
+            <div class="race-time tabular" style="color:#059669;" id="raceActiveTime">0.0s</div>
+          </div>
+          <div class="race-stat-card passive-side">
+            <div>
+              <strong style="font-size:14px;">Traditional Wall-Mounted Detector (Passive)</strong>
+              <div style="font-size:12px;color:#475569;margin-top:3px;" id="racePassiveStatus">Ready — Waiting for dense LPG to diffuse upward</div>
+            </div>
+            <div class="race-time tabular" style="color:#dc2626;" id="racePassiveTime">0.0s</div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="app-footer">
+      <span><strong>SMART LPG</strong> <i>·</i> INTERACTIVE ENGINEERING DEMONSTRATION</span>
+      <span>Keyboard: 1 / 2 / 3 = stages <i>·</i> B = baffle <i>·</i> 4 = MCU fault</span>
+    </footer>
+  </div>
+
+  <script>
+    window.addEventListener('load', () => {
+      try {
+        // ===================================================================
+        // 1. DOM REFERENCES & SIMULATION STATE
+        // ===================================================================
+        const simCanvas = document.getElementById('simCanvas');
+        const simCtx = simCanvas.getContext('2d');
+        const stageCard = document.getElementById('stageCard');
+
+        const raceCanvas = document.getElementById('raceCanvas');
+        const raceCtx = raceCanvas.getContext('2d');
+        const raceCanvasBox = document.getElementById('raceCanvasBox');
+
+        const ppmSlider = document.getElementById('ppmSlider');
+        const tempSlider = document.getElementById('tempSlider');
+        const humSlider = document.getElementById('humSlider');
+        const baffleToggle = document.getElementById('baffleToggle');
+        const faultToggle = document.getElementById('faultToggle');
+
+        const stageBadge = document.getElementById('stageBadge');
+        const stageBadgeText = document.getElementById('stageBadgeText');
+        const logicPill = document.getElementById('logicPill');
+        const logicTag = document.getElementById('logicTag');
+        const logicTitle = document.getElementById('logicTitle');
+        const mqttToast = document.getElementById('mqttToast');
+
+        const seqBanner = document.getElementById('seqBanner');
+        const seqTitle = document.getElementById('seqTitle');
+        const seqTimerTxt = document.getElementById('seqTimerTxt');
+        const seqBarFill = document.getElementById('seqBarFill');
+
+        const outcomeOverlay = document.getElementById('outcomeOverlay');
+        const outcomeCard = document.getElementById('outcomeCard');
+        const outcomeIcon = document.getElementById('outcomeIcon');
+        const outcomeTitle = document.getElementById('outcomeTitle');
+        const outcomeDesc = document.getElementById('outcomeDesc');
+
+        const state = {
+          activeTab: 'live',
+          mode: 'live', // 'live' | 'safe_shutdown' | 'hardware_burnout' | 'blasted'
+          ppm: 120,
+          temp: 28,
+          hum: 52,
+          baffleInstalled: true,
+          baffleSlide: 0, // 0 = installed, 1 = slid out
+          mcuFault: false,
+          activeCase: 'A',
+          stage: 1,
+
+          // Smooth fan physics
+          microRpm: 1200,
+          exhaustRpm: 0,
+          microAngle: 0,
+          exhaustAngle: 0,
+
+          // Camera orbit (degrees converted to rads)
+          yaw: -0.32,
+          pitch: 0.22,
+          targetYaw: -0.32,
+          targetPitch: 0.22,
+          zoom: 1.0,
+          targetZoom: 1.0,
+          camShiftX: 0,
+          targetCamShiftX: 0,
+
+          // Effects & timers
+          seqTimer: 0,
+          shakeMag: 0,
+          shockwaveR: 0,
+          shockwaveAlpha: 0,
+          ledBlinkClock: 0,
+          audioEnabled: true,
+          prevStage: 1,
+          prevRelay: false,
+          buzzerCooldown: 0
+        };
+
+        // ===================================================================
+        // 2. OFFLINE WEB AUDIO SYNTHESIZER (Buzzer, Relay Click, Explosion)
+        // ===================================================================
+        let audioCtx = null;
+
+        function ensureAudio() {
+          if (!state.audioEnabled) return null;
+          if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) audioCtx = new AC();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+          return audioCtx;
+        }
+
+        function playRelayClick() {
+          const ac = ensureAudio();
+          if (!ac) return;
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(1400, now);
+          osc.frequency.exponentialRampToValueAtTime(220, now + 0.03);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.04);
+        }
+
+        function playPiezoBeep() {
+          const ac = ensureAudio();
+          if (!ac) return;
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(2650, now);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        }
+
+        function playExplosionBoom() {
+          const ac = ensureAudio();
+          if (!ac) return;
+          const now = ac.currentTime;
+          const bufLen = ac.sampleRate * 1.1;
+          const buf = ac.createBuffer(1, bufLen, ac.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ac.sampleRate * 0.28));
+          }
+          const noise = ac.createBufferSource();
+          noise.buffer = buf;
+
+          const filter = ac.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(340, now);
+          filter.frequency.exponentialRampToValueAtTime(45, now + 0.9);
+
+          const gain = ac.createGain();
+          gain.gain.setValueAtTime(0.55, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 1.05);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(ac.destination);
+          noise.start(now);
+        }
+
+        // ===================================================================
+        // 3. RESIZE OBSERVER (ZERO-FLICKER HIGH-DPI CANVAS)
+        // ===================================================================
+        let simW = 900, simH = 520;
+        let raceW = 900, raceH = 420;
+
+        function resizeCanvas(canvas, container, onSize) {
+          const rect = container.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.round(rect.width * dpr);
+          canvas.height = Math.round(rect.height * dpr);
+          const ctx = canvas.getContext('2d');
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          onSize(rect.width, rect.height);
+        }
+
+        const ro = new ResizeObserver(() => {
+          resizeCanvas(simCanvas, stageCard, (w, h) => { simW = w; simH = h; });
+          resizeCanvas(raceCanvas, raceCanvasBox, (w, h) => { raceW = w; raceH = h; });
+        });
+        ro.observe(stageCard);
+        ro.observe(raceCanvasBox);
+
+        // ===================================================================
+        // 4. 3D PERSPECTIVE PROJECTION & ORBIT INTERACTION
+        // ===================================================================
+        function project(x, y, z) {
+          // Apply camera yaw (Y-axis) and pitch (X-axis)
+          const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw);
+          const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+
+          const x1 = x * cy - z * sy;
+          const z1 = x * sy + z * cy;
+          const y2 = y * cp - z1 * sp;
+          const z2 = y * sp + z1 * cp;
+
+          const baseScale = Math.min(simW / 760, simH / 420) * state.zoom;
+          const fov = 780;
+          const depth = fov + z2;
+          const persp = fov / Math.max(180, depth);
+          const s = persp * baseScale;
+
+          const shakeX = state.shakeMag > 0 ? (Math.random() - 0.5) * state.shakeMag * 2 : 0;
+          const shakeY = state.shakeMag > 0 ? (Math.random() - 0.5) * state.shakeMag * 2 : 0;
+
+          return {
+            x: simW * 0.5 + (x1 + state.camShiftX) * s + shakeX,
+            y: simH * 0.53 - y2 * s + shakeY,
+            z: z2,
+            s
+          };
+        }
+
+        function drawPoly3D(ctx, pts3, fill, stroke, lineWidth = 1.2) {
+          const p = pts3.map(([x, y, z]) => project(x, y, z));
+          ctx.beginPath();
+          ctx.moveTo(p[0].x, p[0].y);
+          for (let i = 1; i < p.length; i++) ctx.lineTo(p[i].x, p[i].y);
+          ctx.closePath();
+          if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+          if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth; ctx.stroke(); }
+        }
+
+        function drawBox3D(ctx, x0, y0, z0, x1, y1, z1, colors) {
+          // colors: { front, back, left, right, top, bottom, stroke }
+          const faces = [
+            { pts: [[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]], col: colors.back },
+            { pts: [[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], col: colors.front },
+            { pts: [[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]], col: colors.left },
+            { pts: [[x1,y0,z0],[x1,y0,z1],[x1,y1,z1],[x1,y1,z0]], col: colors.right },
+            { pts: [[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]], col: colors.top },
+            { pts: [[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]], col: colors.bottom }
+          ];
+          faces.forEach(f => {
+            const cz = f.pts.reduce((acc, pt) => acc + project(pt[0], pt[1], pt[2]).z, 0) / 4;
+            f.depth = cz;
+          });
+          faces.sort((a, b) => b.depth - a.depth);
+          faces.forEach(f => {
+            if (f.col) drawPoly3D(ctx, f.pts, f.col, colors.stroke || null, 1.1);
+          });
+        }
+
+        // Orbit drag handlers (mouse + touch)
+        let isDragging = false, lastX = 0, lastY = 0;
+        simCanvas.addEventListener('pointerdown', e => {
+          isDragging = true;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          simCanvas.setPointerCapture(e.pointerId);
+        });
+        simCanvas.addEventListener('pointermove', e => {
+          if (!isDragging) return;
+          const dx = e.clientX - lastX;
+          const dy = e.clientY - lastY;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          state.targetYaw = Math.max(-0.95, Math.min(0.65, state.targetYaw + dx * 0.006));
+          state.targetPitch = Math.max(-0.35, Math.min(0.65, state.targetPitch + dy * 0.005));
+        });
+        simCanvas.addEventListener('pointerup', () => { isDragging = false; });
+        simCanvas.addEventListener('pointercancel', () => { isDragging = false; });
+
+        // ===================================================================
+        // 5. 8-CASE SAFETY LOGIC & UI SYNCHRONIZATION
+        // ===================================================================
+        function computeActiveCase() {
+          const leak = state.ppm >= 400;
+          const baf = state.baffleInstalled;
+          const flt = state.mcuFault;
+          if (!leak && baf && !flt) return 'A';
+          if (!leak && !baf && !flt) return 'B';
+          if (!leak && baf && flt) return 'C';
+          if (!leak && !baf && flt) return 'D';
+          if (leak && baf && !flt) return 'E';
+          if (leak && !baf && !flt) return 'F';
+          if (leak && !baf && flt) return 'G';
+          return 'H';
+        }
+
+        function syncUI() {
+          state.activeCase = computeActiveCase();
+
+          // Stage calculation (only active when mode === 'live')
+          if (state.mode !== 'live') {
+            state.stage = 0;
+          } else if (state.ppm >= 1000) {
+            state.stage = 3;
+          } else if (state.ppm >= 400) {
+            state.stage = 2;
+          } else {
+            state.stage = 1;
+          }
+
+          // Relay click sound on state change
+          const relayOn = state.mode === 'live' && state.ppm >= 400;
+          if (relayOn !== state.prevRelay) {
+            playRelayClick();
+            state.prevRelay = relayOn;
+          }
+
+          // Stage Badge
+          stageBadge.className = 'stage-badge ' + (
+            state.mode !== 'live' ? 'stage-off' :
+            state.stage === 3 ? 'stage-3' :
+            state.stage === 2 ? 'stage-2' : 'stage-1'
+          );
+
+          if (state.mode === 'blasted') {
+            stageBadgeText.textContent = 'SYSTEM DESTROYED — LPG IGNITION BLAST';
+          } else if (state.mode === 'safe_shutdown') {
+            stageBadgeText.textContent = 'SAFE SHUTDOWN — HOUSE PROTECTED BY BAFFLE';
+          } else if (state.mode === 'hardware_burnout') {
+            stageBadgeText.textContent = 'SYSTEM FAILURE — HARDWARE BURNOUT (NO LPG)';
+          } else if (state.stage === 3) {
+            stageBadgeText.textContent = 'STAGE 3 — CRITICAL (> 1,000 ppm • BUZZER + MQTT)';
+          } else if (state.stage === 2) {
+            stageBadgeText.textContent = 'STAGE 2 — PRE-ALARM (400–1,000 ppm • SILENT VENT)';
+          } else {
+            stageBadgeText.textContent = 'STAGE 1 — NORMAL (< 400 ppm)';
+          }
+
+          // Logic Verification Pill (Cases A–H)
+          const caseMeta = {
+            A: { title: 'CASE A: NORMAL BASELINE', cls: 'ok', st: 'SAFE' },
+            B: { title: 'CASE B: UNSHIELDED THERMAL DRIFT', cls: 'warn', st: 'DRIFT (+85 ppm)' },
+            C: { title: 'CASE C: CONTAINED LOWER-BAY SHORT', cls: 'warn', st: '3.8s CONTAINMENT' },
+            D: { title: 'CASE D: UNCONTAINED SHORT (NO LPG)', cls: 'warn', st: '3.8s BURNOUT' },
+            E: { title: 'CASE E: SAFE ACTIVE MITIGATION', cls: 'ok', st: 'ARC-FREE VENTING' },
+            F: { title: 'CASE F: LEAK + THERMAL DRIFT (NO SPARK)', cls: 'warn', st: 'DRIFT (+85 ppm)' },
+            G: { title: 'CASE G: DIRECT SPARK-TO-LPG BLAST', cls: 'danger', st: '3.2s BLAST' },
+            H: { title: 'CASE H: HERMETIC BAFFLE CONTAINMENT', cls: 'warn', st: '3.8s SAFE ISOLATION' }
+          }[state.activeCase];
+
+          logicPill.className = 'logic-pill ' + caseMeta.cls;
+          logicTag.textContent = caseMeta.st;
+          logicTitle.textContent = caseMeta.title;
+
+          // MQTT Toast (Stage 3 only)
+          if (state.mode === 'live' && state.stage === 3) {
+            mqttToast.classList.add('show');
+          } else {
+            mqttToast.classList.remove('show');
+          }
+
+          // Readouts & Preset Highlights
+          document.getElementById('ppmValTxt').textContent = `${state.ppm} ppm`;
+          document.getElementById('lelRatioTxt').textContent = `${((state.ppm / 18000) * 100).toFixed(1)}% LEL`;
+          document.getElementById('tempValTxt').textContent = `${state.temp}°C`;
+          document.getElementById('humValTxt').textContent = `${state.hum}%`;
+
+          // Thermal drift when baffle is removed
+          const driftPpm = state.baffleInstalled ? 0 : 85;
+          const envDrift = Math.round((state.temp - 25) * 1.4 + (state.hum - 50) * 0.4);
+          const rawPpm = Math.max(0, state.ppm + driftPpm + envDrift);
+          const compPpm = Math.max(0, state.ppm + (state.baffleInstalled ? 0 : 42));
+          const chamberT = state.temp + (state.baffleInstalled ? 0.4 : 14.8) + (state.mcuFault ? 18 : 0);
+
+          document.getElementById('rawPpmTxt').textContent = `${rawPpm} ppm`;
+          document.getElementById('compPpmTxt').textContent = `${compPpm} ppm`;
+          document.getElementById('chamberTempTxt').textContent = `Chamber: ${chamberT.toFixed(1)}°C`;
+
+          document.getElementById('baffleSubTxt').textContent = state.baffleInstalled
+            ? 'INSTALLED — Limits thermal transfer and isolates the lower bay'
+            : 'REMOVED — Thermal isolation is lost; sensor readings may drift';
+
+          document.getElementById('faultSubTxt').textContent = state.mcuFault
+            ? 'ACTIVE — Electrical short-circuit event in the lower controller bay'
+            : 'OFF — No electrical short-circuit event is being simulated';
+
+          // Preset buttons active state
+          const p1 = document.getElementById('preset1Btn');
+          const p2 = document.getElementById('preset2Btn');
+          const p3 = document.getElementById('preset3Btn');
+          p1.className = 'preset-btn' + (state.stage === 1 ? ' active-1' : '');
+          p2.className = 'preset-btn' + (state.stage === 2 ? ' active-2' : '');
+          p3.className = 'preset-btn' + (state.stage === 3 ? ' active-3' : '');
+
+          // Hardware indicator pills
+          const pGreen = document.getElementById('pillGreenLed');
+          const pRed = document.getElementById('pillRedLed');
+          const pRel = document.getElementById('pillRelay');
+          const pBuz = document.getElementById('pillBuzzer');
+
+          pGreen.className = 'mini-pill' + (state.mode === 'live' ? ' on-ok' : '');
+          pGreen.textContent = state.mode === 'live' ? 'Green LED: ON' : 'Green LED: OFF';
+
+          if (state.mode !== 'live' || state.stage === 1) {
+            pRed.className = 'mini-pill';
+            pRed.textContent = 'Red LED: OFF';
+          } else if (state.stage === 2) {
+            pRed.className = 'mini-pill on-warn';
+            pRed.textContent = 'Red LED: FLASHING';
+          } else {
+            pRed.className = 'mini-pill on-danger';
+            pRed.textContent = 'Red LED: SOLID ON';
+          }
+
+          pRel.className = 'mini-pill' + (relayOn ? ' on-ok' : '');
+          pRel.textContent = relayOn ? 'Sealed Relay D5: CLOSED (ARC-FREE)' : 'Sealed Relay D5: OPEN';
+
+          const buzOn = state.mode === 'live' && state.stage === 3;
+          pBuz.className = 'mini-pill' + (buzOn ? ' on-danger' : '');
+          pBuz.textContent = buzOn ? 'Buzzer D4: ALARMING' : 'Buzzer D4: SILENT';
+        }
+
+        function showModal(type) {
+          outcomeOverlay.classList.add('show');
+          if (type === 'blasted') {
+            outcomeCard.className = 'outcome-card blasted';
+            outcomeIcon.textContent = '💥';
+            outcomeTitle.textContent = 'SYSTEM & HOUSE BLASTED';
+            outcomeDesc.textContent = 'Without the 16 mm Hermetic Thermal Baffle, electrical short-circuit sparks from the lower MCU bay ignited the LPG stream and flashed back to the cylinder. All fans and electronics are destroyed.';
+          } else if (type === 'safe_shutdown') {
+            outcomeCard.className = 'outcome-card safe';
+            outcomeIcon.textContent = '🛡️';
+            outcomeTitle.textContent = 'ONLY SYSTEM FAILURE — HOUSE IS SAFE';
+            outcomeDesc.textContent = 'The 16 mm Hermetic Thermal Baffle physically sealed the lower Arduino bay, deflecting short-circuit sparks away from the upper LPG sensing chamber. The device safely powered down with zero ignition.';
+          } else {
+            outcomeCard.className = 'outcome-card burnout';
+            outcomeIcon.textContent = '⚡';
+            outcomeTitle.textContent = 'SYSTEM FAILURE — HARDWARE BURNOUT';
+            outcomeDesc.textContent = 'The unshielded microcontroller short circuit damaged the upper sensor array, but no explosion occurred because LPG concentration was below the combustible threshold.';
+          }
+        }
+
+        function resetFaultSequence() {
+          state.seqTimer = 0;
+          state.shakeMag = 0;
+          seqBanner.classList.remove('show');
+          seqBarFill.style.width = '0%';
+          flames.length = 0;
+          sparks.length = 0;
+          smokes.length = 0;
+        }
+
+        function resetSimulation() {
+          state.mode = 'live';
+          state.ppm = 120;
+          state.temp = 28;
+          state.hum = 52;
+          state.baffleInstalled = true;
+          state.baffleSlide = 0;
+          state.mcuFault = false;
+          state.shockwaveAlpha = 0;
+          state.shockwaveR = 0;
+          state.buzzerCooldown = 0;
+          ppmSlider.value = 120;
+          tempSlider.value = 28;
+          humSlider.value = 52;
+          baffleToggle.checked = true;
+          faultToggle.checked = false;
+          resetFaultSequence();
+          outcomeOverlay.classList.remove('show');
+          syncUI();
+        }
+
+        // ===================================================================
+        // 6. PARTICLE POOLS (Gas, Suction, Exhaust Jet, Flames, Sparks, Smoke)
+        // ===================================================================
+        const gasParticles = Array.from({ length: 78 }, (_, i) => ({
+          t: i / 78,
+          jitterY: (Math.random() - 0.5) * 14,
+          jitterZ: (Math.random() - 0.5) * 12
+        }));
+
+        const suctionParticles = Array.from({ length: 48 }, (_, i) => ({
+          t: i / 48,
+          offsetY: (Math.random() - 0.5) * 115,
+          offsetZ: (Math.random() - 0.5) * 75
+        }));
+
+        const purgeParticles = Array.from({ length: 96 }, (_, i) => ({
+          t: i / 96,
+          r: 6 + Math.random() * 52,
+          ang: Math.random() * Math.PI * 2,
+          spin: (Math.random() - 0.5) * 2.4
+        }));
+
+        const flames = [];
+        const sparks = [];
+        const smokes = [];
+
+        function spawnFlame(x, y, z, count, spread, size) {
+          for (let i = 0; i < count; i++) {
+            flames.push({
+              x: x + (Math.random() - 0.5) * spread,
+              y: y + (Math.random() - 0.5) * spread * 0.5,
+              z: z + (Math.random() - 0.5) * spread * 0.6,
+              vx: (Math.random() - 0.5) * 35,
+              vy: 45 + Math.random() * 75,
+              vz: (Math.random() - 0.5) * 25,
+              life: 0,
+              maxLife: 0.45 + Math.random() * 0.4,
+              size: size * (0.65 + Math.random() * 0.6)
+            });
+          }
+        }
+
+        function spawnSparks(x, y, z, count, speed) {
+          for (let i = 0; i < count; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            sparks.push({
+              x, y, z,
+              vx: Math.cos(ang) * speed * (0.4 + Math.random() * 0.8),
+              vy: 40 + Math.random() * speed * 0.9,
+              vz: Math.sin(ang) * speed * (0.4 + Math.random() * 0.7),
+              life: 0,
+              maxLife: 0.35 + Math.random() * 0.35
+            });
+          }
+        }
+
+        function spawnSmoke(x, y, z, count, size) {
+          for (let i = 0; i < count; i++) {
+            smokes.push({
+              x: x + (Math.random() - 0.5) * 26,
+              y,
+              z: z + (Math.random() - 0.5) * 20,
+              vx: (Math.random() - 0.5) * 18,
+              vy: 28 + Math.random() * 34,
+              life: 0,
+              maxLife: 1.0 + Math.random() * 0.8,
+              size: size * (0.7 + Math.random() * 0.6)
+            });
+          }
+        }
+
+        // Smooth piecewise curve: Valve -> Downward Honeycomb Intake -> Directly Through DHT22 & MQ-6 -> Out 30mm Micro-Fan
+        function sampleGasPath(t) {
+          if (t < 0.25) {
+            const u = t / 0.25;
+            return { x: -205 + u * 98, y: 24 - Math.sin(u * Math.PI) * 14, z: 0 };
+          } else if (t < 0.75) {
+            // Passes straight through the center of DHT22 (-45, 22) and MQ-6 (+28, 26)
+            const u = (t - 0.25) / 0.50;
+            return { x: -107 + u * 215, y: 18 + Math.sin(u * Math.PI) * 14, z: 0 };
+          } else {
+            const u = (t - 0.75) / 0.25;
+            return { x: 108 + u * 75, y: 32 + u * 18, z: -u * 10 };
+          }
+        }
+
+        // ===================================================================
+        // 7. 3D HARDWARE DRAWING ROUTINES
+        // ===================================================================
+        function drawFloorGrid(ctx) {
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+          ctx.lineWidth = 1;
+          for (let x = -340; x <= 380; x += 45) {
+            const a = project(x, -135, -140);
+            const b = project(x, -135, 140);
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          }
+          for (let z = -140; z <= 140; z += 45) {
+            const a = project(-340, -135, z);
+            const b = project(380, -135, z);
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          }
+        }
+
+        function drawCylinder(ctx) {
+          const top = project(-225, 12, 0);
+          const bot = project(-225, -135, 0);
+          const r = 64 * top.s;
+
+          // Cylindrical red metallic body
+          const grad = ctx.createLinearGradient(top.x - r, top.y, top.x + r, top.y);
+          grad.addColorStop(0, '#991b1b');
+          grad.addColorStop(0.32, '#ef4444');
+          grad.addColorStop(0.55, '#dc2626');
+          grad.addColorStop(1, '#7f1d1d');
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(top.x - r, top.y);
+          ctx.lineTo(bot.x - r, bot.y);
+          ctx.ellipse(bot.x, bot.y, r, r * 0.24, 0, Math.PI, 0, true);
+          ctx.lineTo(top.x + r, top.y);
+          ctx.ellipse(top.x, top.y, r, r * 0.24, 0, 0, Math.PI, true);
+          ctx.closePath();
+          ctx.fill();
+
+          // Dome shoulder
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath();
+          ctx.ellipse(top.x, top.y, r, r * 0.26, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Steel protective collar ring
+          const colP = project(-225, 36, 0);
+          ctx.strokeStyle = '#b91c1c';
+          ctx.lineWidth = 7 * colP.s;
+          ctx.beginPath();
+          ctx.ellipse(colP.x, colP.y, r * 0.62, r * 0.16, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Brass regulator valve
+          const valP = project(-225, 28, 0);
+          ctx.fillStyle = '#ca8a04';
+          ctx.fillRect(valP.x - 10 * valP.s, valP.y - 16 * valP.s, 20 * valP.s, 22 * valP.s);
+          ctx.fillStyle = '#eab308';
+          ctx.beginPath();
+          ctx.ellipse(valP.x, valP.y - 16 * valP.s, 14 * valP.s, 5 * valP.s, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // N52 Neodymium Magnetic Standoffs connecting cylinder collar to device
+          [-18, 22].forEach(my => {
+            drawBox3D(ctx, -162, my - 7, -14, -108, my + 7, 14, {
+              front: '#cbd5e1', back: '#64748b', top: '#f8fafc', bottom: '#475569', left: '#94a3b8', right: '#94a3b8', stroke: '#475569'
+            });
+          });
+        }
+
+        function drawEnclosureBackAndInternal(ctx) {
+          // Back & bottom walls of 72x35x52mm Flame-Retardant ABS Enclosure (translucent cutaway)
+          drawPoly3D(ctx, [[-108,-98,-52],[114,-98,-52],[114,92,-52],[-108,92,-52]], 'rgba(226, 232, 240, 0.55)', '#94a3b8', 1.4);
+          drawPoly3D(ctx, [[-108,-98,-52],[114,-98,-52],[114,-98,52],[-108,-98,52]], 'rgba(203, 213, 225, 0.72)', '#94a3b8', 1.4);
+
+          // Lower Channel (16 mm): Arduino Uno R3 Wi-Fi PCB
+          drawBox3D(ctx, -84, -92, -32, 54, -78, 32, {
+            front: '#0369a1', back: '#075985', top: '#0284c7', bottom: '#0c4a6e', left: '#075985', right: '#075985', stroke: '#0c4a6e'
+          });
+          // ATmega328P IC + ESP8266 Wi-Fi Shield
+          drawBox3D(ctx, -45, -78, -14, 15, -67, 14, {
+            front: '#1e293b', back: '#0f172a', top: '#334155', bottom: '#0f172a', left: '#1e293b', right: '#1e293b'
+          });
+          drawBox3D(ctx, 22, -78, -18, 46, -65, 18, {
+            front: '#475569', back: '#334155', top: '#94a3b8', bottom: '#1e293b', left: '#475569', right: '#475569'
+          });
+
+          // Hermetically Sealed Relay (Pin D5) inside isolated module
+          const relayOn = state.mode === 'live' && state.ppm >= 400;
+          drawBox3D(ctx, 64, -90, -22, 102, -52, 22, {
+            front: relayOn ? 'rgba(16, 185, 129, 0.72)' : 'rgba(56, 189, 248, 0.55)',
+            back: 'rgba(14, 116, 144, 0.5)',
+            top: relayOn ? 'rgba(52, 211, 153, 0.85)' : 'rgba(125, 211, 252, 0.7)',
+            bottom: '#0f172a',
+            left: 'rgba(2, 132, 199, 0.55)',
+            right: 'rgba(2, 132, 199, 0.55)',
+            stroke: relayOn ? '#059669' : '#0284c7'
+          });
+
+          // Conduit wire from Hermetically Sealed Relay D5 -> Room AC Exhaust Fan
+          const w0 = project(102, -68, 0);
+          const w1 = project(185, -68, -18);
+          const w2 = project(258, -55, -32);
+          ctx.strokeStyle = relayOn ? '#10b981' : '#64748b';
+          ctx.lineWidth = relayOn ? 3.2 : 2;
+          ctx.setLineDash(relayOn ? [] : [6, 5]);
+          ctx.beginPath();
+          ctx.moveTo(w0.x, w0.y);
+          ctx.lineTo(w1.x, w1.y);
+          ctx.lineTo(w2.x, w2.y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // 16 mm Horizontal Hermetic Thermal Baffle (slides forward/out when removed)
+          const slideZ = state.baffleSlide * 115;
+          const bGlow = state.baffleInstalled && state.mcuFault && state.mode === 'live';
+          drawBox3D(ctx, -104, -36, -48 + slideZ, 110, -25, 48 + slideZ, {
+            front: bGlow ? '#10b981' : '#64748b',
+            back: '#475569',
+            top: bGlow ? '#34d399' : '#94a3b8',
+            bottom: bGlow ? '#059669' : '#334155',
+            left: '#475569',
+            right: '#475569',
+            stroke: bGlow ? '#047857' : '#334155'
+          });
+
+          // Upper Channel (34 mm): DHT22 Environmental Sensor (Pin D2)
+          drawBox3D(ctx, -68, -22, -22, -24, 24, 22, {
+            front: '#38bdf8', back: '#0284c7', top: '#7dd3fc', bottom: '#0369a1', left: '#0ea5e9', right: '#0ea5e9', stroke: '#0369a1'
+          });
+
+          // Upper Channel (34 mm): MQ-6 Gas Sensor (Pin A0) with metallic wire-mesh dome
+          drawBox3D(ctx, 4, -22, -24, 56, -4, 24, {
+            front: '#e2e8f0', back: '#94a3b8', top: '#f8fafc', bottom: '#64748b', left: '#cbd5e1', right: '#cbd5e1', stroke: '#64748b'
+          });
+          const mqTop = project(30, 32, 0);
+          const mqBot = project(30, -4, 0);
+          const mqR = 22 * mqTop.s;
+          const mqGrad = ctx.createLinearGradient(mqTop.x - mqR, mqTop.y, mqTop.x + mqR, mqTop.y);
+          mqGrad.addColorStop(0, '#334155');
+          mqGrad.addColorStop(0.5, '#94a3b8');
+          mqGrad.addColorStop(1, '#1e293b');
+          ctx.fillStyle = mqGrad;
+          ctx.beginPath();
+          ctx.moveTo(mqTop.x - mqR * 0.82, mqTop.y);
+          ctx.lineTo(mqBot.x - mqR, mqBot.y);
+          ctx.lineTo(mqBot.x + mqR, mqBot.y);
+          ctx.lineTo(mqTop.x + mqR * 0.82, mqTop.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#475569';
+          ctx.beginPath();
+          ctx.ellipse(mqTop.x, mqTop.y, mqR * 0.82, mqR * 0.25, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Downward-Facing Honeycomb Intake Grille (Left Face)
+          drawPoly3D(ctx, [[-108,-22,-42],[-108,-22,42],[-108,74,42],[-108,74,-42]], 'rgba(15, 23, 42, 0.22)', '#334155', 1.6);
+          ctx.strokeStyle = 'rgba(51, 65, 85, 0.55)';
+          ctx.lineWidth = 1;
+          for (let gy = -12; gy <= 64; gy += 15) {
+            const a = project(-108, gy, -38), b = project(-108, gy, 38);
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          }
+          for (let gz = -30; gz <= 30; gz += 15) {
+            const a = project(-108, -20, gz), b = project(-108, 72, gz);
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          }
+        }
+
+        // Authentic 7-Blade Swept Airfoil 30mm Micro-Exhaust Fan
+        function drawMicroFan(ctx) {
+          const c = project(114, 34, 0);
+          const s = c.s;
+          const size = 46 * s;
+
+          ctx.save();
+          ctx.translate(c.x, c.y);
+
+          // Square matte dark-slate outer frame
+          ctx.fillStyle = '#1e293b';
+          ctx.strokeStyle = '#475569';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(-size, -size, size * 2, size * 2, 8 * s);
+          ctx.fill();
+          ctx.stroke();
+
+          // 4 Metallic Corner Mounting Screws
+          ctx.fillStyle = '#cbd5e1';
+          [[-0.78, -0.78], [0.78, -0.78], [-0.78, 0.78], [0.78, 0.78]].forEach(([sx, sy]) => {
+            ctx.beginPath();
+            ctx.arc(sx * size, sy * size, 3.5 * s, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          // Circular Venturi Cutout
+          const r = size * 0.82;
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.arc(0, 0, r, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 4 Rear Stator Arms
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 3 * s;
+          for (let i = 0; i < 4; i++) {
+            const a = (i * Math.PI) / 2 + Math.PI / 4;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+            ctx.stroke();
+          }
+
+          const rpmFrac = Math.min(1, state.microRpm / 6500);
+
+          // High-RPM motion blur disc & spinning streak arcs
+          if (rpmFrac > 0.25) {
+            ctx.fillStyle = `rgba(245, 158, 11, ${(rpmFrac - 0.25) * 0.28})`;
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 0.94, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.save();
+            ctx.rotate(state.microAngle * 1.4);
+            ctx.strokeStyle = `rgba(251, 191, 36, ${(rpmFrac - 0.25) * 0.55})`;
+            ctx.lineWidth = 2.2 * s;
+            for (let k = 0; k < 4; k++) {
+              const a0 = (k * Math.PI) / 2;
+              ctx.beginPath();
+              ctx.arc(0, 0, r * (0.58 + (k % 2) * 0.22), a0, a0 + 0.75 * rpmFrac);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          const drawMicroBlades = (angleOffset, alpha) => {
+            ctx.save();
+            ctx.rotate(state.microAngle + angleOffset);
+            ctx.globalAlpha = alpha;
+            for (let i = 0; i < 7; i++) {
+              ctx.rotate((Math.PI * 2) / 7);
+              ctx.beginPath();
+              ctx.moveTo(r * 0.25, -3 * s);
+              ctx.quadraticCurveTo(r * 0.62, -13 * s, r * 0.92, -4 * s);
+              ctx.quadraticCurveTo(r * 0.96, 5 * s, r * 0.84, 9 * s);
+              ctx.quadraticCurveTo(r * 0.55, 4 * s, r * 0.25, 4 * s);
+              ctx.closePath();
+              ctx.fillStyle = '#d97706';
+              ctx.fill();
+              if (alpha > 0.8) {
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 0.8;
+                ctx.stroke();
+              }
+            }
+            ctx.restore();
+          };
+
+          if (rpmFrac > 0.2) {
+            drawMicroBlades(-0.18 * rpmFrac, 0.22 * rpmFrac);
+            drawMicroBlades(-0.09 * rpmFrac, 0.42 * rpmFrac);
+          }
+          drawMicroBlades(0, 1.0);
+
+          // Central Hub
+          ctx.fillStyle = '#92400e';
+          ctx.beginPath(); ctx.arc(0, 0, r * 0.3, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath(); ctx.arc(0, 0, r * 0.14, 0, Math.PI * 2); ctx.fill();
+
+          ctx.restore();
+        }
+
+        // Authentic 5-Blade Wide Propeller Wall-Mounted Room AC Exhaust Fan
+        function drawRoomExhaustFan(ctx) {
+          const c = project(258, 22, -32);
+          const s = c.s;
+          const plate = 76 * s;
+          const r = 60 * s;
+
+          ctx.save();
+          ctx.translate(c.x, c.y);
+
+          // Brushed Metallic Square Wall Mounting Plate
+          const pGrad = ctx.createLinearGradient(-plate, -plate, plate, plate);
+          pGrad.addColorStop(0, '#ffffff');
+          pGrad.addColorStop(0.5, '#e2e8f0');
+          pGrad.addColorStop(1, '#cbd5e1');
+          ctx.fillStyle = pGrad;
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(-plate, -plate, plate * 2, plate * 2, 12 * s);
+          ctx.fill();
+          ctx.stroke();
+
+          // Deep Cylindrical Duct Shroud
+          ctx.fillStyle = '#334155';
+          ctx.beginPath(); ctx.arc(0, 0, r + 6 * s, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+
+          const exFrac = Math.min(1, state.exhaustRpm / 2600);
+
+          // High-RPM motion blur ring & spinning airflow streaks
+          if (exFrac > 0.1) {
+            ctx.fillStyle = `rgba(148, 163, 184, ${exFrac * 0.26})`;
+            ctx.beginPath(); ctx.arc(0, 0, r * 0.94, 0, Math.PI * 2); ctx.fill();
+
+            ctx.save();
+            ctx.rotate(state.exhaustAngle * 1.35);
+            ctx.strokeStyle = `rgba(56, 189, 248, ${exFrac * 0.55})`;
+            ctx.lineWidth = 2.6 * s;
+            for (let k = 0; k < 5; k++) {
+              const a0 = (k * Math.PI * 2) / 5;
+              ctx.beginPath();
+              ctx.arc(0, 0, r * (0.52 + (k % 2) * 0.24), a0, a0 + 0.85 * exFrac);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          const drawExhaustBlades = (angleOffset, alpha) => {
+            ctx.save();
+            ctx.rotate(state.exhaustAngle + angleOffset);
+            ctx.globalAlpha = alpha;
+            for (let i = 0; i < 5; i++) {
+              ctx.rotate((Math.PI * 2) / 5);
+              ctx.beginPath();
+              ctx.moveTo(r * 0.22, -5 * s);
+              ctx.quadraticCurveTo(r * 0.58, -22 * s, r * 0.93, -10 * s);
+              ctx.quadraticCurveTo(r * 0.98, 6 * s, r * 0.85, 16 * s);
+              ctx.quadraticCurveTo(r * 0.52, 14 * s, r * 0.22, 6 * s);
+              ctx.closePath();
+              const bGrad = ctx.createLinearGradient(0, -18 * s, r, 16 * s);
+              bGrad.addColorStop(0, '#94a3b8');
+              bGrad.addColorStop(0.5, '#e2e8f0');
+              bGrad.addColorStop(1, '#475569');
+              ctx.fillStyle = bGrad;
+              ctx.fill();
+              if (alpha > 0.8) {
+                ctx.strokeStyle = '#334155';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+              }
+            }
+            ctx.restore();
+          };
+
+          if (exFrac > 0.15) {
+            drawExhaustBlades(-0.26 * exFrac, 0.22 * exFrac);
+            drawExhaustBlades(-0.13 * exFrac, 0.44 * exFrac);
+          }
+          drawExhaustBlades(0, 1.0);
+
+          // Chrome Spinner Hub
+          ctx.fillStyle = '#1e293b';
+          ctx.beginPath(); ctx.arc(0, 0, r * 0.26, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#e2e8f0';
+          ctx.beginPath(); ctx.arc(0, 0, r * 0.14, 0, Math.PI * 2); ctx.fill();
+
+          // Concentric Wire Safety Guard Rings
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.72)';
+          ctx.lineWidth = 1.4 * s;
+          [0.36, 0.62, 0.88].forEach(frac => {
+            ctx.beginPath(); ctx.arc(0, 0, r * frac, 0, Math.PI * 2); ctx.stroke();
+          });
+          for (let i = 0; i < 4; i++) {
+            const a = (i * Math.PI) / 4;
+            ctx.beginPath();
+            ctx.moveTo(-Math.cos(a) * r, -Math.sin(a) * r);
+            ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+            ctx.stroke();
+          }
+
+          ctx.restore();
+        }
+
+        function drawEnclosureFrontGlassAndLEDs(ctx) {
+          // Top cover & translucent polycarbonate front face
+          drawPoly3D(ctx, [[-108,92,-52],[114,92,-52],[114,92,52],[-108,92,52]], 'rgba(255, 255, 255, 0.35)', '#94a3b8', 1.3);
+          drawPoly3D(ctx, [[-108,-98,52],[114,-98,52],[114,92,52],[-108,92,52]], 'rgba(255, 255, 255, 0.12)', 'rgba(100, 116, 139, 0.45)', 1.2);
+
+          // Status LEDs mounted on top bezel
+          const gPos = project(-65, 95, 26);
+          const rPos = project(-38, 95, 26);
+
+          const greenOn = state.mode === 'live';
+          const redOn = state.mode === 'live' && (state.stage === 3 || (state.stage === 2 && Math.sin(state.ledBlinkClock * 10) > 0));
+
+          // Green Power LED
+          ctx.fillStyle = greenOn ? '#10b981' : '#475569';
+          ctx.beginPath(); ctx.arc(gPos.x, gPos.y, 6 * gPos.s, 0, Math.PI * 2); ctx.fill();
+          if (greenOn) {
+            ctx.fillStyle = 'rgba(16, 185, 129, 0.32)';
+            ctx.beginPath(); ctx.arc(gPos.x, gPos.y, 13 * gPos.s, 0, Math.PI * 2); ctx.fill();
+          }
+
+          // Red Gas Alert LED
+          ctx.fillStyle = redOn ? '#ef4444' : '#475569';
+          ctx.beginPath(); ctx.arc(rPos.x, rPos.y, 6 * rPos.s, 0, Math.PI * 2); ctx.fill();
+          if (redOn) {
+            ctx.fillStyle = 'rgba(239, 68, 68, 0.42)';
+            ctx.beginPath(); ctx.arc(rPos.x, rPos.y, 15 * rPos.s, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+
+        function drawAirflowParticles(ctx) {
+          if (state.ppm <= 0 || state.mode === 'blasted') return;
+          const col = state.ppm >= 1000 ? '239, 68, 68' : (state.ppm >= 400 ? '245, 158, 11' : '14, 165, 233');
+
+          // Direct-through-sensor gas stream
+          gasParticles.forEach(pt => {
+            const pos = sampleGasPath(pt.t);
+            const p = project(pos.x, pos.y + pt.jitterY, pos.z + pt.jitterZ);
+            const rad = (3.2 + (state.ppm / 2000) * 3.5) * p.s;
+            ctx.fillStyle = `rgba(${col}, 0.72)`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          // High-Volume Room AC Exhaust Fan Suction & Exhaust Jet Plume
+          if (state.exhaustRpm > 40) {
+            const exFrac = Math.min(1, state.exhaustRpm / 2600);
+            const jetCol = state.ppm >= 1000 ? '249, 115, 22' : '14, 165, 233';
+
+            // 1. Soft volumetric wind-cone glow behind exhaust jet
+            const fanP = project(265, 22, -32);
+            const jetLen = (110 + exFrac * 185) * fanP.s;
+            const coneGrad = ctx.createLinearGradient(fanP.x, fanP.y, fanP.x + jetLen, fanP.y);
+            coneGrad.addColorStop(0, `rgba(${jetCol}, ${0.26 * exFrac})`);
+            coneGrad.addColorStop(0.55, `rgba(56, 189, 248, ${0.14 * exFrac})`);
+            coneGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+            ctx.fillStyle = coneGrad;
+            ctx.beginPath();
+            ctx.moveTo(fanP.x, fanP.y - 46 * fanP.s);
+            ctx.lineTo(fanP.x + jetLen, fanP.y - (68 + exFrac * 30) * fanP.s);
+            ctx.lineTo(fanP.x + jetLen, fanP.y + (68 + exFrac * 30) * fanP.s);
+            ctx.lineTo(fanP.x, fanP.y + 46 * fanP.s);
+            ctx.closePath();
+            ctx.fill();
+
+            // 2. Active Room Air Suction Streamlines funneling INTO the Exhaust Fan
+            ctx.lineCap = 'round';
+            const activeSuction = Math.floor(suctionParticles.length * (0.35 + exFrac * 0.65));
+            for (let i = 0; i < activeSuction; i++) {
+              const pt = suctionParticles[i];
+              const t0 = pt.t;
+              const t1 = Math.min(1, pt.t + 0.13 + exFrac * 0.08);
+              const funnel0 = 1 - t0 * 0.72;
+              const funnel1 = 1 - t1 * 0.72;
+
+              const p0 = project(132 + t0 * 118, 22 + pt.offsetY * funnel0, -18 + pt.offsetZ * funnel0 - t0 * 14);
+              const p1 = project(132 + t1 * 118, 22 + pt.offsetY * funnel1, -18 + pt.offsetZ * funnel1 - t1 * 14);
+
+              const alpha = Math.sin(t0 * Math.PI) * (0.28 + exFrac * 0.52);
+              ctx.strokeStyle = `rgba(${col}, ${alpha})`;
+              ctx.lineWidth = (1.6 + exFrac * 2.0) * p0.s;
+              ctx.beginPath();
+              ctx.moveTo(p0.x, p0.y);
+              ctx.lineTo(p1.x, p1.y);
+              ctx.stroke();
+            }
+
+            // 3. Powerful Swirling Exhaust Jet Ribbons pushing air OUT of the room
+            const activePurge = Math.floor(purgeParticles.length * (0.35 + exFrac * 0.65));
+            const maxReach = 125 + exFrac * 185;
+            for (let i = 0; i < activePurge; i++) {
+              const pt = purgeParticles[i];
+              const t0 = pt.t;
+              const t1 = Math.min(1, pt.t + 0.09 + exFrac * 0.11);
+
+              const expand0 = 1 + t0 * (0.45 + exFrac * 0.35);
+              const expand1 = 1 + t1 * (0.45 + exFrac * 0.35);
+              const ang0 = pt.ang + t0 * pt.spin * (1 + exFrac);
+              const ang1 = pt.ang + t1 * pt.spin * (1 + exFrac);
+
+              const p0 = project(264 + t0 * maxReach, 22 + Math.cos(ang0) * pt.r * expand0, -32 + Math.sin(ang0) * pt.r * expand0);
+              const p1 = project(264 + t1 * maxReach, 22 + Math.cos(ang1) * pt.r * expand1, -32 + Math.sin(ang1) * pt.r * expand1);
+
+              const fade = (1 - t0) * Math.min(1, t0 * 6);
+              ctx.strokeStyle = i % 3 === 0
+                ? `rgba(255, 255, 255, ${fade * (0.35 + exFrac * 0.5)})`
+                : `rgba(${jetCol}, ${fade * (0.35 + exFrac * 0.55)})`;
+              ctx.lineWidth = (2.0 + exFrac * 2.8) * p0.s;
+              ctx.beginPath();
+              ctx.moveTo(p0.x, p0.y);
+              ctx.lineTo(p1.x, p1.y);
+              ctx.stroke();
+            }
+          }
+        }
+
+        function drawHeatPlumesAndArcs(ctx) {
+          // Baffle removal alone means thermal isolation is lost. Show a soft
+          // amber drift field (not flames, sparks, or an ignition event).
+          if (!state.baffleInstalled && !state.mcuFault && state.mode === 'live') {
+            const centre = project(-5, -3, 0);
+            const scale = Math.max(0.65, Math.min(1.25, centre.s));
+            ctx.save();
+            ctx.globalAlpha = 0.82;
+            const haze = ctx.createRadialGradient(
+              centre.x, centre.y, 3 * scale,
+              centre.x, centre.y, 72 * scale
+            );
+            haze.addColorStop(0, 'rgba(245, 176, 91, 0.22)');
+            haze.addColorStop(0.52, 'rgba(246, 190, 116, 0.12)');
+            haze.addColorStop(1, 'rgba(246, 190, 116, 0)');
+            ctx.fillStyle = haze;
+            ctx.beginPath();
+            ctx.ellipse(centre.x, centre.y, 72 * scale, 43 * scale, -0.08, 0, Math.PI * 2);
+            ctx.fill();
+
+            // A few very light continuous contours communicate heat transfer.
+            for (let i = 0; i < 4; i++) {
+              const phase = (state.ledBlinkClock * 0.22 + i * 0.24) % 1;
+              const x = -10 + Math.sin(phase * Math.PI * 2) * 13;
+              const y0 = -38 + phase * 31;
+              const a = 0.19 * (1 - phase * 0.45);
+              const p0 = project(x - 5, y0, -2);
+              const p1 = project(x + 4, y0 + 9, -1);
+              const p2 = project(x - 3, y0 + 19, 0);
+              ctx.strokeStyle = `rgba(211, 142, 67, ${a})`;
+              ctx.lineWidth = 1.25 * scale;
+              ctx.beginPath();
+              ctx.moveTo(p0.x, p0.y);
+              ctx.quadraticCurveTo(p1.x + 4 * scale, p1.y, p2.x, p2.y);
+              ctx.stroke();
+            }
+
+            // Compact explanatory label: this is sensor drift, not ignition.
+            const tagX = centre.x + 48 * scale;
+            const tagY = centre.y - 26 * scale;
+            ctx.font = '800 9px Inter, sans-serif';
+            const tagText = 'THERMAL DRIFT';
+            const tagW = ctx.measureText(tagText).width + 22;
+            ctx.shadowColor = 'rgba(120, 82, 40, .10)';
+            ctx.shadowBlur = 8;
+            ctx.fillStyle = 'rgba(255, 250, 240, .94)';
+            ctx.strokeStyle = 'rgba(230, 190, 130, .78)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(tagX - tagW / 2, tagY - 9, tagW, 19, 8);
+            ctx.fill();
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = '#a56c2c';
+            ctx.textAlign = 'center';
+            ctx.fillText(tagText, tagX, tagY + 3);
+            ctx.restore();
+          }
+
+          // Electrical arcs are shown only when the MCU fault switch is ON.
+          if (state.mcuFault && state.mode === 'live') {
+            ctx.save();
+            ctx.lineCap = 'round';
+            ctx.shadowColor = 'rgba(74, 163, 255, .58)';
+            ctx.shadowBlur = 10;
+            for (let bolt = 0; bolt < 2; bolt++) {
+              const startP = project(-25 + bolt * 18, -72, 0);
+              const endY = state.baffleInstalled ? -38 : 16;
+              const endP = project(-15 + (Math.random() - 0.5) * 34, endY, (Math.random() - 0.5) * 16);
+              ctx.strokeStyle = bolt === 0 ? 'rgba(255,255,255,.96)' : 'rgba(87,174,255,.95)';
+              ctx.lineWidth = bolt === 0 ? 2.6 : 1.7;
+              ctx.beginPath();
+              ctx.moveTo(startP.x, startP.y);
+              for (let seg = 1; seg <= 4; seg++) {
+                const frac = seg / 5;
+                const mx = startP.x + (endP.x - startP.x) * frac + (Math.random() - 0.5) * 13;
+                const my = startP.y + (endP.y - startP.y) * frac + (Math.random() - 0.5) * 11;
+                ctx.lineTo(mx, my);
+              }
+              ctx.lineTo(endP.x, endP.y);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+        }
+
+        function drawFireSparksSmoke(ctx) {
+          // Billowing Smoke Clouds
+          smokes.forEach(s => {
+            const p = project(s.x, s.y, s.z);
+            const prog = s.life / s.maxLife;
+            const rad = s.size * (0.6 + prog * 1.4) * p.s;
+            ctx.fillStyle = `rgba(51, 65, 85, ${(1 - prog) * 0.45})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          // Multi-layered Volumetric Flames
+          flames.forEach(f => {
+            const p = project(f.x, f.y, f.z);
+            const prog = f.life / f.maxLife;
+            const rad = f.size * (1 - prog * 0.55) * p.s;
+            const g = ctx.createRadialGradient(p.x, p.y, rad * 0.1, p.x, p.y, rad);
+            g.addColorStop(0, `rgba(255, 251, 235, ${(1 - prog) * 0.95})`);
+            g.addColorStop(0.35, `rgba(251, 146, 60, ${(1 - prog) * 0.85})`);
+            g.addColorStop(0.75, `rgba(220, 38, 38, ${(1 - prog) * 0.55})`);
+            g.addColorStop(1, 'rgba(153, 27, 27, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.ellipse(p.x, p.y, rad * 0.78, rad * 1.25, 0, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          // Hot Bouncing Sparks
+          sparks.forEach(sp => {
+            const p = project(sp.x, sp.y, sp.z);
+            const alpha = 1 - sp.life / sp.maxLife;
+            ctx.fillStyle = `rgba(254, 240, 138, ${alpha})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 2.8 * p.s, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          // Blast Shockwave Ring
+          if (state.shockwaveAlpha > 0) {
+            const c = project(-110, 10, 0);
+            ctx.strokeStyle = `rgba(251, 146, 60, ${state.shockwaveAlpha})`;
+            ctx.lineWidth = 8;
+            ctx.beginPath();
+            ctx.arc(c.x, c.y, state.shockwaveR, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+
+        function drawCalloutLabels(ctx) {
+          const labels = [
+            { x: -225, y: 68, z: 0, text: 'LPG Cylinder Valve' },
+            { x: -135, y: 50, z: 0, text: 'N52 Magnets' },
+            { x: -46, y: 42, z: 0, text: 'DHT22 (D2)' },
+            { x: 30, y: 54, z: 0, text: 'MQ-6 (A0)' },
+            { x: 0, y: -30, z: 54, text: state.baffleInstalled ? '16 mm Hermetic Baffle' : 'BAFFLE REMOVED!' },
+            { x: -20, y: -112, z: 0, text: 'Arduino Uno R3 Wi-Fi' },
+            { x: 114, y: 92, z: 0, text: '30 mm Micro-Fan' },
+            { x: 258, y: 112, z: -32, text: 'Room AC Exhaust Fan' }
+          ];
+
+          ctx.font = '700 11px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          labels.forEach(lb => {
+            const p = project(lb.x, lb.y, lb.z);
+            const w = ctx.measureText(lb.text).width + 12;
+            ctx.save();
+            ctx.shadowColor = 'rgba(49, 61, 83, .12)';
+            ctx.shadowBlur = 8;
+            ctx.shadowOffsetY = 2;
+            ctx.fillStyle = lb.text.includes('REMOVED') ? 'rgba(214, 103, 111, 0.96)' : 'rgba(255, 255, 255, 0.94)';
+            ctx.strokeStyle = lb.text.includes('REMOVED') ? '#c85d68' : '#d9e0e9';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(p.x - w / 2, p.y - 10, w, 19, 7);
+            ctx.fill();
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+            ctx.shadowOffsetY = 0;
+            ctx.fillStyle = lb.text.includes('REMOVED') ? '#ffffff' : '#44516a';
+            ctx.fillText(lb.text, p.x, p.y + 3.5);
+            ctx.restore();
+          });
+        }
+
+        // ===================================================================
+        // 8. TAB 2: ACTIVE VS. PASSIVE DETECTION RACE ENGINE
+        // ===================================================================
+        const race = {
+          running: false,
+          elapsed: 0,
+          activeDetectedAt: null,
+          passiveDetectedAt: null,
+          activeParticles: Array.from({ length: 34 }, (_, i) => ({ t: i / 34 })),
+          passiveParticles: Array.from({ length: 55 }, () => ({
+            x: 0.14 + Math.random() * 0.1,
+            y: 0.72 + Math.random() * 0.2,
+            vx: 0.015 + Math.random() * 0.025,
+            vy: (Math.random() - 0.5) * 0.008
+          }))
+        };
+
+        function resetRace() {
+          race.running = false;
+          race.elapsed = 0;
+          race.activeDetectedAt = null;
+          race.passiveDetectedAt = null;
+          race.passiveParticles.forEach(p => {
+            p.x = 0.14 + Math.random() * 0.06;
+            p.y = 0.72 + Math.random() * 0.18;
+          });
+          race.activeParticles.forEach((p, i) => { p.t = i / race.activeParticles.length; });
+          document.getElementById('raceActiveTime').textContent = '0.0s';
+          document.getElementById('racePassiveTime').textContent = '0.0s';
+          document.getElementById('raceActiveStatus').textContent = 'Ready — Active intake at cylinder collar';
+          document.getElementById('racePassiveStatus').textContent = 'Ready — Waiting for dense LPG to diffuse upward';
+        }
+
+        function updateAndDrawRace(dt) {
+          if (race.running) {
+            // The display accelerates after the active sensor response so the
+            // full 32-second comparison can be demonstrated in class.
+            const timeScale = race.elapsed < 2.2 ? 1.0 : 4.0;
+            race.elapsed += dt * timeScale;
+
+            if (race.activeDetectedAt === null && race.elapsed >= 1.6) {
+              race.activeDetectedAt = 1.6;
+              playRelayClick();
+              document.getElementById('raceActiveTime').textContent = '1.6s';
+              document.getElementById('raceActiveStatus').textContent = 'DETECTED — active intake triggers the exhaust response.';
+            } else if (race.activeDetectedAt === null) {
+              document.getElementById('raceActiveTime').textContent = `${Math.min(1.6, race.elapsed).toFixed(1)}s`;
+            }
+
+            if (race.passiveDetectedAt === null && race.elapsed >= 32.0) {
+              race.passiveDetectedAt = 32.0;
+              race.running = false;
+              document.getElementById('racePassiveTime').textContent = '32.0s';
+              document.getElementById('racePassiveStatus').textContent = 'DETECTED LATER — gas has accumulated near the floor first.';
+            } else if (race.passiveDetectedAt === null) {
+              document.getElementById('racePassiveTime').textContent = `${Math.min(32, race.elapsed).toFixed(1)}s`;
+            }
+
+            race.activeParticles.forEach(p => { p.t = (p.t + dt * 0.9) % 1; });
+            const riseRate = Math.min(1, race.elapsed / 32);
+            race.passiveParticles.forEach(p => {
+              p.x = Math.min(0.88, p.x + p.vx * dt * (timeScale * 0.45));
+              p.y = Math.max(0.28, 0.88 - riseRate * 0.56 + Math.sin(p.x * 12) * 0.035);
+            });
+          }
+
+          const ctx = raceCtx;
+          const W = raceW, H = raceH;
+          ctx.clearRect(0, 0, W, H);
+          const gap = 10;
+          const outer = 10;
+          const stacked = W < 760;
+          const panelW = stacked ? W - outer * 2 : (W - outer * 2 - gap) / 2;
+          const panelH = stacked ? (H - outer * 2 - gap - 24) / 2 : H - 44;
+          const firstPanelY = outer;
+          const secondPanelY = stacked ? outer + panelH + gap : outer;
+
+          const roundRect = (x, y, w, h, r) => {
+            ctx.beginPath();
+            ctx.roundRect(x, y, w, h, r);
+          };
+          const drawText = (text, x, y, size, color, weight = 700, align = 'left') => {
+            ctx.font = `${weight} ${size}px Inter, system-ui, sans-serif`;
+            ctx.fillStyle = color;
+            ctx.textAlign = align;
+            ctx.fillText(text, x, y);
+          };
+          const drawPill = (text, x, y, fill, ink) => {
+            ctx.font = '800 9px Inter, system-ui, sans-serif';
+            const w = ctx.measureText(text).width + 18;
+            roundRect(x, y, w, 21, 10);
+            ctx.fillStyle = fill; ctx.fill();
+            ctx.fillStyle = ink; ctx.textAlign = 'center';
+            ctx.fillText(text, x + w / 2, y + 14);
+            return w;
+          };
+
+          const drawFan = (x, y, active) => {
+            ctx.save();
+            ctx.fillStyle = active ? '#e2f8f2' : '#eef1f6';
+            ctx.strokeStyle = active ? '#42b99e' : '#b7c0cf';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(x, y, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.translate(x, y);
+            const spin = race.running ? race.elapsed * 3.2 : 0.35;
+            for (let i = 0; i < 4; i++) {
+              ctx.save(); ctx.rotate(spin + i * Math.PI / 2);
+              ctx.fillStyle = active ? '#35ae92' : '#9aa6b8';
+              ctx.beginPath(); ctx.ellipse(0, -9, 4.2, 8.5, 0, 0, Math.PI * 2); ctx.fill();
+              ctx.restore();
+            }
+            ctx.fillStyle = active ? '#188c78' : '#8793a6';
+            ctx.beginPath(); ctx.arc(0, 0, 4, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          };
+
+          const drawCylinder = (cx, floorY) => {
+            const cy = floorY - 105;
+            const grad = ctx.createLinearGradient(cx - 22, cy, cx + 22, cy);
+            grad.addColorStop(0, '#a93f48');
+            grad.addColorStop(.32, '#e87578');
+            grad.addColorStop(.58, '#d95d65');
+            grad.addColorStop(1, '#9f3944');
+            ctx.fillStyle = grad;
+            roundRect(cx - 22, cy, 44, 105, 12); ctx.fill();
+            ctx.fillStyle = '#ed9a9b';
+            ctx.beginPath(); ctx.ellipse(cx, cy + 5, 22, 6, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#d4a34f';
+            roundRect(cx - 7, cy - 13, 14, 16, 4); ctx.fill();
+            ctx.fillStyle = '#e9c17c';
+            roundRect(cx - 11, cy - 18, 22, 6, 3); ctx.fill();
+            drawText('LPG CYLINDER', cx, floorY + 18, 8, '#9b6670', 800, 'center');
+          };
+
+          const drawRoomPanel = (x, panelY, isActive) => {
+            const w = panelW;
+            const accent = isActive ? '#29a88d' : '#d77c83';
+            const titleInk = isActive ? '#198873' : '#c36a73';
+            const bg = isActive ? '#f5fcf9' : '#fff8f7';
+            const title = isActive ? 'ACTIVE DOWNWARD SAMPLING' : 'PASSIVE WALL DETECTION';
+            const sub = isActive ? 'FORCED INTAKE NEAR THE CYLINDER' : 'NATURAL DIFFUSION TOWARD A HIGH SENSOR';
+            roundRect(x, panelY, w, panelH, 17);
+            ctx.fillStyle = bg; ctx.fill();
+            ctx.strokeStyle = isActive ? '#d8eee7' : '#f1e2e2';
+            ctx.lineWidth = 1; ctx.stroke();
+
+            // Header and detection state.
+            ctx.fillStyle = isActive ? '#e5f7f0' : '#ffeded';
+            roundRect(x + 13, panelY + 13, 27, 27, 9); ctx.fill();
+            drawText(isActive ? '01' : '02', x + 26.5, panelY + 31, 9, titleInk, 900, 'center');
+            drawText(title, x + 50, panelY + 25, Math.min(11, Math.max(8, W / 105)), titleInk, 900);
+            drawText(sub, x + 50, panelY + 40, 8, '#8b96a8', 700);
+
+            const detected = isActive ? race.activeDetectedAt !== null : race.passiveDetectedAt !== null;
+            const badgeText = detected ? 'DETECTED' : (race.running ? 'SCANNING' : 'READY');
+            ctx.font = '800 8px Inter, system-ui, sans-serif';
+            const badgeW = ctx.measureText(badgeText).width + 16;
+            const badgeX = x + w - badgeW - 13;
+            drawPill(badgeText, badgeX, panelY + 16, detected ? '#e2f7ee' : '#fff', detected ? '#16866f' : '#8893a6');
+
+            // Room shell, floor and subtle construction grid.
+            const roomX = x + 13;
+            const roomTop = panelY + 58;
+            const floorY = panelY + panelH - 45;
+            const roomW = w - 26;
+            const roomH = floorY - roomTop;
+            const wallGrad = ctx.createLinearGradient(0, roomTop, 0, floorY);
+            wallGrad.addColorStop(0, '#ffffff');
+            wallGrad.addColorStop(1, isActive ? '#eff8f4' : '#fff1f0');
+            ctx.fillStyle = wallGrad;
+            roundRect(roomX, roomTop, roomW, roomH, 10); ctx.fill();
+            ctx.strokeStyle = '#e6eaf0'; ctx.lineWidth = 1; ctx.stroke();
+            ctx.save();
+            ctx.beginPath(); ctx.rect(roomX + 1, roomTop + 1, roomW - 2, roomH - 2); ctx.clip();
+            ctx.strokeStyle = 'rgba(176,187,201,.16)'; ctx.lineWidth = 1;
+            for (let gx = roomX + 18; gx < roomX + roomW; gx += 32) {
+              ctx.beginPath(); ctx.moveTo(gx, roomTop); ctx.lineTo(gx, floorY); ctx.stroke();
+            }
+            for (let gy = roomTop + 22; gy < floorY; gy += 30) {
+              ctx.beginPath(); ctx.moveTo(roomX, gy); ctx.lineTo(roomX + roomW, gy); ctx.stroke();
+            }
+            ctx.restore();
+
+            // Floor plane.
+            const floorGrad = ctx.createLinearGradient(0, floorY, 0, floorY + 28);
+            floorGrad.addColorStop(0, '#e8edf0'); floorGrad.addColorStop(1, '#dce4e9');
+            ctx.fillStyle = floorGrad;
+            roundRect(roomX, floorY, roomW, 28, 6); ctx.fill();
+            ctx.strokeStyle = '#d2dbe1'; ctx.beginPath();
+            ctx.moveTo(roomX + 8, floorY + 1); ctx.lineTo(roomX + roomW - 8, floorY + 1); ctx.stroke();
+
+            const cx = roomX + roomW * 0.19;
+            drawCylinder(cx, floorY);
+
+            if (isActive) {
+              // Cylinder-collar sensor module with a clearly marked sampling port.
+              const dx = cx + 29;
+              const dy = floorY - 147;
+              ctx.fillStyle = 'rgba(39,168,141,.12)';
+              roundRect(dx - 5, dy - 5, 64, 42, 10); ctx.fill();
+              ctx.fillStyle = '#52667b';
+              roundRect(dx, dy, 54, 32, 8); ctx.fill();
+              ctx.fillStyle = '#8ce0ca';
+              roundRect(dx + 6, dy + 6, 42, 20, 5); ctx.fill();
+              drawText('MQ-6', dx + 27, dy + 19, 9, '#276e65', 900, 'center');
+              ctx.fillStyle = '#fff';
+              ctx.beginPath(); ctx.arc(dx + 27, dy + 31, 3, 0, Math.PI * 2); ctx.fill();
+              drawText('INTAKE', dx + 27, dy - 10, 8, '#348f7c', 800, 'center');
+
+              // Forced sampling path from the dense lower gas region into the module.
+              const sx = cx + 6, sy = floorY - 35;
+              const ex = dx + 27, ey = dy + 28;
+              ctx.save();
+              ctx.strokeStyle = 'rgba(46,171,145,.62)';
+              ctx.lineWidth = 2;
+              ctx.setLineDash([5, 5]);
+              ctx.beginPath(); ctx.moveTo(sx, sy);
+              ctx.quadraticCurveTo(cx + 42, floorY - 95, ex, ey);
+              ctx.stroke(); ctx.setLineDash([]);
+              ctx.restore();
+              if (race.running || race.activeDetectedAt !== null) {
+                race.activeParticles.forEach(p => {
+                  const t = p.t;
+                  const u = 1 - t;
+                  const px = u*u*sx + 2*u*t*(cx + 42) + t*t*ex;
+                  const py = u*u*sy + 2*u*t*(floorY - 95) + t*t*ey;
+                  ctx.fillStyle = 'rgba(226,165,79,.92)';
+                  ctx.beginPath(); ctx.arc(px, py, 2.5 + (t * .6), 0, Math.PI * 2); ctx.fill();
+                });
+              }
+
+              // Exhaust outlet and blue-green extraction stream.
+              const fanX = roomX + roomW - 40;
+              const fanY = roomTop + 48;
+              ctx.strokeStyle = detected ? 'rgba(42,173,143,.48)' : 'rgba(80,157,176,.23)';
+              ctx.lineWidth = detected ? 4 : 2;
+              ctx.beginPath(); ctx.moveTo(dx + 54, dy + 13);
+              ctx.bezierCurveTo(dx + 95, dy - 24, fanX - 36, fanY + 24, fanX - 20, fanY);
+              ctx.stroke();
+              drawFan(fanX, fanY, detected);
+              drawText('EXHAUST', fanX, fanY + 34, 8, detected ? '#178b75' : '#8794a5', 800, 'center');
+              if (detected) {
+                drawPill('VENT RESPONSE ON', roomX + roomW - 134, floorY - 29, '#e3f8f0', '#178b75');
+              }
+              drawText('SOURCE → SENSOR → VENT', roomX + roomW / 2, floorY + 20, 8, '#718b85', 800, 'center');
+            } else {
+              // High wall-mounted detector, deliberately distant from the floor source.
+              const wx = roomX + roomW - 78;
+              const wy = roomTop + 31;
+              ctx.fillStyle = detected ? '#d8757d' : '#9ba7b7';
+              roundRect(wx, wy, 58, 35, 7); ctx.fill();
+              ctx.fillStyle = 'rgba(255,255,255,.86)';
+              roundRect(wx + 7, wy + 7, 44, 8, 3); ctx.fill();
+              drawText('WALL', wx + 29, wy + 27, 8, '#fff', 850, 'center');
+              drawText('HIGH-LEVEL SENSOR', wx + 29, wy - 9, 8, '#929cab', 800, 'center');
+
+              // LPG is denser than air in this model: it first collects at floor level.
+              const progress = race.running || race.passiveDetectedAt !== null
+                ? Math.min(1, race.elapsed / 32)
+                : 0.10;
+              const poolH = Math.max(12, progress * roomH * 0.58);
+              const cloud = ctx.createLinearGradient(0, floorY - poolH, 0, floorY + 2);
+              cloud.addColorStop(0, 'rgba(224,111,121,0)');
+              cloud.addColorStop(.45, 'rgba(224,111,121,.12)');
+              cloud.addColorStop(1, 'rgba(224,111,121,.31)');
+              ctx.fillStyle = cloud;
+              ctx.fillRect(roomX + 2, floorY - poolH, roomW - 4, poolH);
+
+              if (race.running || race.passiveDetectedAt !== null) {
+                race.passiveParticles.forEach(p => {
+                  ctx.fillStyle = 'rgba(207,105,115,.76)';
+                  ctx.beginPath(); ctx.arc(roomX + p.x * roomW, roomTop + p.y * roomH, 2.8, 0, Math.PI * 2); ctx.fill();
+                });
+              } else {
+                for (let i = 0; i < 16; i++) {
+                  const px = roomX + 20 + (i * 37 % Math.max(50, roomW - 40));
+                  const py = floorY - 8 - (i % 3) * 5;
+                  ctx.fillStyle = 'rgba(207,105,115,.42)';
+                  ctx.beginPath(); ctx.arc(px, py, 2.2, 0, Math.PI * 2); ctx.fill();
+                }
+              }
+              // A faint vertical diffusion path contrasts with the forced intake.
+              ctx.strokeStyle = 'rgba(211,124,132,.32)';
+              ctx.lineWidth = 2; ctx.setLineDash([3, 7]);
+              ctx.beginPath(); ctx.moveTo(wx + 28, floorY - 12); ctx.lineTo(wx + 28, wy + 38); ctx.stroke(); ctx.setLineDash([]);
+              drawText('FLOOR-LEVEL GAS POOL', roomX + roomW / 2, floorY + 20, 8, '#b17b80', 800, 'center');
+            }
+          };
+
+          drawRoomPanel(outer, firstPanelY, true);
+          drawRoomPanel(stacked ? outer : outer + panelW + gap, secondPanelY, false);
+
+          // Small legend and model-time note keep the comparison self-explanatory.
+          const legendY = H - 11;
+          ctx.fillStyle = '#dba44f'; ctx.beginPath(); ctx.arc(outer + 7, legendY - 1, 3, 0, Math.PI * 2); ctx.fill();
+          drawText('LPG sample', outer + 15, legendY + 2, 8, '#8792a4', 700);
+          ctx.fillStyle = '#36ad91'; ctx.beginPath(); ctx.arc(outer + 100, legendY - 1, 3, 0, Math.PI * 2); ctx.fill();
+          drawText('forced airflow', outer + 108, legendY + 2, 8, '#8792a4', 700);
+          ctx.fillStyle = '#d77c83'; ctx.beginPath(); ctx.arc(outer + 205, legendY - 1, 3, 0, Math.PI * 2); ctx.fill();
+          drawText('passive diffusion', outer + 213, legendY + 2, 8, '#8792a4', 700);
+          drawText('Illustrative comparison · passive elapsed time is accelerated for the live demo', W - outer, legendY + 2, 7.5, '#a0a9b7', 650, 'right');
+        }
+
+        // ===================================================================
+        // 9. MAIN ANIMATION LOOP (PHYSICS, FANS, 8-CASE STATE MACHINE)
+        // ===================================================================
+        let lastTime = performance.now();
+
+        function tick(now) {
+          const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+          lastTime = now;
+
+          // Smooth camera & baffle interpolation
+          state.yaw += (state.targetYaw - state.yaw) * Math.min(1, dt * 8);
+          state.pitch += (state.targetPitch - state.pitch) * Math.min(1, dt * 8);
+          state.zoom += (state.targetZoom - state.zoom) * Math.min(1, dt * 8);
+          state.camShiftX += (state.targetCamShiftX - state.camShiftX) * Math.min(1, dt * 8);
+
+          const targetSlide = state.baffleInstalled ? 0 : 1;
+          state.baffleSlide += (targetSlide - state.baffleSlide) * Math.min(1, dt * 7);
+          state.ledBlinkClock += dt;
+
+          // Continuous gas-proportional target RPMs with realistic motor inertia
+          let targetMicroRpm = 0;
+          let targetExhaustRpm = 0;
+          if (state.mode === 'live') {
+            targetMicroRpm = 1200 + (state.ppm / 2000) * 5300;
+            if (state.ppm >= 400) {
+              targetExhaustRpm = 800 + ((state.ppm - 400) / 1600) * 1800;
+            }
+          }
+          state.microRpm += (targetMicroRpm - state.microRpm) * Math.min(1, dt * 3.2);
+          state.exhaustRpm += (targetExhaustRpm - state.exhaustRpm) * Math.min(1, dt * 2.6);
+
+          // Update live Tachometer SVG & RPM readouts
+          const exFrac = Math.min(1, state.exhaustRpm / 2600);
+          document.getElementById('tachRpmTxt').textContent = Math.round(state.exhaustRpm).toLocaleString();
+          document.getElementById('microRpmTxt').textContent = `${Math.round(state.microRpm).toLocaleString()} RPM`;
+          document.getElementById('airflowTxt').textContent = `${(0.5 + (state.microRpm / 6500) * 2.9).toFixed(1)} m/s`;
+
+          const arc = document.getElementById('tachArc');
+          arc.setAttribute('stroke-dashoffset', (169.6 * (1 - exFrac)).toFixed(1));
+          arc.setAttribute('stroke', state.exhaustRpm > 1800 ? '#dc2626' : (state.exhaustRpm > 50 ? '#d97706' : '#0284c7'));
+
+          const needleAng = Math.PI + exFrac * Math.PI;
+          const nx = 70 + Math.cos(needleAng) * 44;
+          const ny = 76 + Math.sin(needleAng) * 44;
+          const needle = document.getElementById('tachNeedle');
+          needle.setAttribute('x2', nx.toFixed(1));
+          needle.setAttribute('y2', ny.toFixed(1));
+
+          // Advance fan rotor angles with anti-aliased perceptual speed curves
+          const microFrac = Math.min(1, state.microRpm / 6500);
+          const microRadPerSec = state.microRpm > 5 ? (3.2 + Math.pow(microFrac, 0.85) * 18.5) : 0;
+          const exRadPerSec = state.exhaustRpm > 5 ? (2.8 + Math.pow(exFrac, 0.85) * 21.0) : 0;
+          state.microAngle = (state.microAngle + microRadPerSec * dt) % (Math.PI * 2);
+          state.exhaustAngle = (state.exhaustAngle + exRadPerSec * dt) % (Math.PI * 2);
+
+          // Stage 3 Audible Piezo Buzzer (strictly silent in Stage 1 & Stage 2)
+          if (state.mode === 'live' && state.stage === 3) {
+            state.buzzerCooldown -= dt;
+            if (state.buzzerCooldown <= 0) {
+              playPiezoBeep();
+              state.buzzerCooldown = 0.42;
+            }
+          } else {
+            state.buzzerCooldown = 0;
+          }
+
+          // Complete 8-Case Timed State Machine (Only active MCU faults trigger countdowns)
+          if (state.mode === 'live') {
+            const c = state.activeCase;
+            if (c === 'C' || c === 'H') {
+              state.seqTimer += dt;
+              const t = state.seqTimer;
+              seqBanner.classList.add('show');
+              seqTimerTxt.textContent = `${Math.min(3.8, t).toFixed(1)}s / 3.8s`;
+              seqBarFill.style.width = `${Math.min(100, (t / 3.8) * 100)}%`;
+              seqBarFill.style.background = '#10b981';
+
+              if (t < 2.2) {
+                seqTitle.textContent = c === 'H'
+                  ? 'Case H: 16 mm Hermetic Baffle Deflecting Sparks Away from LPG!'
+                  : 'Case C: Contained Lower-Bay Short Circuit Under 16 mm Baffle';
+                spawnSparks(-20, -60, 0, 4, 125);
+                spawnFlame(-20, -62, 0, 2, 26, 35);
+                spawnSmoke(30, -55, 25, 1, 20);
+              } else if (t < 3.8) {
+                seqTitle.textContent = 'Controlled MCU Burnout — Safe Power-Down...';
+                spawnSmoke(-10, -55, 15, 1, 24);
+              } else {
+                state.mode = 'safe_shutdown';
+                seqBanner.classList.remove('show');
+                syncUI();
+                showModal('safe_shutdown');
+              }
+            } else if (c === 'D') {
+              state.seqTimer += dt;
+              const t = state.seqTimer;
+              seqBanner.classList.add('show');
+              seqTitle.textContent = 'Case D: Uncontained MCU Short Scorching Upper Sensors (No LPG)';
+              seqTimerTxt.textContent = `${Math.min(3.8, t).toFixed(1)}s / 3.8s`;
+              seqBarFill.style.width = `${Math.min(100, (t / 3.8) * 100)}%`;
+              seqBarFill.style.background = '#f59e0b';
+
+              if (t < 3.8) {
+                spawnSparks(-15, -60, 0, 4, 140);
+                spawnSmoke(-15, 10, 0, 2, 42);
+              } else {
+                state.mode = 'hardware_burnout';
+                seqBanner.classList.remove('show');
+                syncUI();
+                showModal('hardware_burnout');
+              }
+            } else if (c === 'G') {
+              state.seqTimer += dt;
+              const t = state.seqTimer;
+              seqBanner.classList.add('show');
+              seqTimerTxt.textContent = `${Math.min(3.2, t).toFixed(1)}s / 3.2s`;
+              seqBarFill.style.width = `${Math.min(100, (t / 3.2) * 100)}%`;
+              seqBarFill.style.background = '#ef4444';
+
+              if (t < 1.0) {
+                seqTitle.textContent = 'Case G (1/3): Direct Short-Circuit Sparks Entering LPG Stream!';
+                spawnSparks(-15, -60, 0, 5, 145);
+                spawnFlame(0, 10, 0, 3, 38, 65);
+              } else if (t < 2.2) {
+                seqTitle.textContent = 'Case G (2/3): Upper Chamber Engulfment & Cylinder Flashback!';
+                spawnFlame(10, 18, 0, 5, 55, 85);
+                spawnFlame(-110, 20, 0, 4, 48, 75);
+                spawnSmoke(-40, 45, 0, 2, 55);
+                state.shakeMag = 5;
+              } else if (t < 3.2) {
+                seqTitle.textContent = 'Case G (3/3): Catastrophic LPG Cylinder Flashback!';
+                spawnFlame(-210, 25, 0, 8, 75, 115);
+                spawnFlame(-40, 15, 0, 6, 85, 95);
+                spawnSmoke(-120, 65, 0, 3, 90);
+                state.shakeMag = 11;
+              } else {
+                state.mode = 'blasted';
+                state.shakeMag = 18;
+                state.shockwaveR = 20;
+                state.shockwaveAlpha = 0.95;
+                playExplosionBoom();
+                spawnFlame(-110, 10, 0, 45, 150, 140);
+                spawnSparks(-110, 10, 0, 35, 220);
+                spawnSmoke(-110, 40, 0, 25, 140);
+                seqBanner.classList.remove('show');
+                syncUI();
+                showModal('blasted');
+              }
+            } else {
+              state.seqTimer = 0;
+              seqBanner.classList.remove('show');
+            }
+          }
+
+          // Decay screen shake & shockwave
+          state.shakeMag = Math.max(0, state.shakeMag - dt * 22);
+          if (state.shockwaveAlpha > 0) {
+            state.shockwaveR += dt * 420;
+            state.shockwaveAlpha = Math.max(0, state.shockwaveAlpha - dt * 1.4);
+          }
+
+          // Advance particles
+          const gasSpeed = 0.25 + (state.microRpm / 6500) * 0.75;
+          gasParticles.forEach(p => { p.t = (p.t + dt * gasSpeed) % 1; });
+          const suctionSpeed = 0.45 + (state.exhaustRpm / 2600) * 1.65;
+          suctionParticles.forEach(p => { p.t = (p.t + dt * suctionSpeed) % 1; });
+          const purgeSpeed = 0.55 + (state.exhaustRpm / 2600) * 2.1;
+          purgeParticles.forEach(p => { p.t = (p.t + dt * purgeSpeed) % 1; });
+
+          for (let i = flames.length - 1; i >= 0; i--) {
+            const f = flames[i];
+            f.life += dt;
+            f.x += f.vx * dt;
+            f.y += f.vy * dt;
+            f.z += f.vz * dt;
+            if (state.baffleInstalled && f.y > -38 && f.y < -20) {
+              f.y = -38; f.vy *= -0.2;
+            }
+            if (f.life >= f.maxLife) flames.splice(i, 1);
+          }
+
+          for (let i = sparks.length - 1; i >= 0; i--) {
+            const sp = sparks[i];
+            sp.life += dt;
+            sp.vy -= 260 * dt;
+            sp.x += sp.vx * dt;
+            sp.y += sp.vy * dt;
+            sp.z += sp.vz * dt;
+            if (state.baffleInstalled && sp.y > -38 && sp.vy > 0) {
+              sp.y = -38; sp.vy *= -0.55;
+            }
+            if (sp.life >= sp.maxLife) sparks.splice(i, 1);
+          }
+
+          for (let i = smokes.length - 1; i >= 0; i--) {
+            const s = smokes[i];
+            s.life += dt;
+            s.x += s.vx * dt;
+            s.y += s.vy * dt;
+            if (s.life >= s.maxLife) smokes.splice(i, 1);
+          }
+
+          // Render Active Tab
+          if (state.activeTab === 'live') {
+            simCtx.clearRect(0, 0, simW, simH);
+            drawFloorGrid(simCtx);
+            drawCylinder(simCtx);
+            drawEnclosureBackAndInternal(simCtx);
+            drawAirflowParticles(simCtx);
+            drawMicroFan(simCtx);
+            drawRoomExhaustFan(simCtx);
+            drawHeatPlumesAndArcs(simCtx);
+            drawEnclosureFrontGlassAndLEDs(simCtx);
+            drawFireSparksSmoke(simCtx);
+            drawCalloutLabels(simCtx);
+          } else {
+            updateAndDrawRace(dt);
+          }
+
+          requestAnimationFrame(tick);
+        }
+
+        // ===================================================================
+        // 10. EVENT LISTENERS & KEYBOARD SHORTCUTS
+        // ===================================================================
+        ppmSlider.addEventListener('input', e => {
+          const previousCase = state.activeCase;
+          state.ppm = Number(e.target.value);
+          if (computeActiveCase() !== previousCase) resetFaultSequence();
+          syncUI();
+        });
+        tempSlider.addEventListener('input', e => {
+          state.temp = Number(e.target.value);
+          syncUI();
+        });
+        humSlider.addEventListener('input', e => {
+          state.hum = Number(e.target.value);
+          syncUI();
+        });
+        baffleToggle.addEventListener('change', e => {
+          state.baffleInstalled = e.target.checked;
+          resetFaultSequence();
+          syncUI();
+        });
+        faultToggle.addEventListener('change', e => {
+          state.mcuFault = e.target.checked;
+          resetFaultSequence();
+          syncUI();
+        });
+
+        const setStagePreset = (val) => {
+          if (state.mode !== 'live') resetSimulation();
+          const previousCase = state.activeCase;
+          state.ppm = val;
+          ppmSlider.value = val;
+          if (computeActiveCase() !== previousCase) resetFaultSequence();
+          syncUI();
+        };
+        document.getElementById('preset1Btn').addEventListener('click', () => setStagePreset(120));
+        document.getElementById('preset2Btn').addEventListener('click', () => setStagePreset(650));
+        document.getElementById('preset3Btn').addEventListener('click', () => setStagePreset(1450));
+
+        document.getElementById('resetTopBtn').addEventListener('click', resetSimulation);
+        document.getElementById('outcomeResetBtn').addEventListener('click', resetSimulation);
+
+        const focusLayoutBtn = document.getElementById('focusLayoutBtn');
+        focusLayoutBtn.addEventListener('click', () => {
+          const enabled = document.body.classList.toggle('focus-layout');
+          focusLayoutBtn.setAttribute('aria-pressed', String(enabled));
+          focusLayoutBtn.textContent = enabled ? '↙ Exit focus' : '⛶ Focus layout';
+          // ResizeObserver also catches the enlarged 3D stage in focus layout.
+        });
+
+        const audioBtn = document.getElementById('audioToggleBtn');
+        audioBtn.addEventListener('click', () => {
+          state.audioEnabled = !state.audioEnabled;
+          audioBtn.textContent = state.audioEnabled ? '🔊 Audio: ON' : '🔇 Audio: OFF';
+          audioBtn.classList.toggle('muted', !state.audioEnabled);
+        });
+
+        // Camera preset buttons
+        document.querySelectorAll('.cam-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const c = btn.dataset.cam;
+            if (c === 'iso' || c === 'reset') {
+              state.targetYaw = -0.32; state.targetPitch = 0.22; state.targetZoom = 1.0; state.targetCamShiftX = 0;
+            } else if (c === 'front') {
+              state.targetYaw = 0; state.targetPitch = 0.04; state.targetZoom = 1.05; state.targetCamShiftX = 0;
+            } else if (c === 'fans') {
+              state.targetYaw = -0.18; state.targetPitch = 0.12; state.targetZoom = 1.38; state.targetCamShiftX = -135;
+            }
+          });
+        });
+
+        // Tab Switching
+        const tabBtnLive = document.getElementById('tabBtnLive');
+        const tabBtnRace = document.getElementById('tabBtnRace');
+        const tabLive = document.getElementById('tabLive');
+        const tabRace = document.getElementById('tabRace');
+
+        tabBtnLive.addEventListener('click', () => {
+          state.activeTab = 'live';
+          tabBtnLive.classList.add('active'); tabBtnRace.classList.remove('active');
+          tabLive.classList.add('active'); tabRace.classList.remove('active');
+        });
+        tabBtnRace.addEventListener('click', () => {
+          state.activeTab = 'race';
+          tabBtnRace.classList.add('active'); tabBtnLive.classList.remove('active');
+          tabRace.classList.add('active'); tabLive.classList.remove('active');
+          resizeCanvas(raceCanvas, raceCanvasBox, (w, h) => { raceW = w; raceH = h; });
+        });
+
+        document.getElementById('startRaceBtn').addEventListener('click', () => {
+          resetRace();
+          race.running = true;
+        });
+        document.getElementById('resetRaceBtn').addEventListener('click', resetRace);
+
+        // Presentation Keyboard Shortcuts
+        window.addEventListener('keydown', e => {
+          if (e.target.tagName === 'INPUT') return;
+          const k = e.key.toLowerCase();
+          if (k === '1') setStagePreset(120);
+          else if (k === '2') setStagePreset(650);
+          else if (k === '3') setStagePreset(1450);
+          else if (k === '4') {
+            if (state.mode !== 'live') return;
+            state.mcuFault = !state.mcuFault;
+            faultToggle.checked = state.mcuFault;
+            resetFaultSequence();
+            syncUI();
+          } else if (k === 'b') {
+            state.baffleInstalled = !state.baffleInstalled;
+            baffleToggle.checked = state.baffleInstalled;
+            resetFaultSequence();
+            syncUI();
+          }
+        });
+
+        // Initial sizing & boot
+        resizeCanvas(simCanvas, stageCard, (w, h) => { simW = w; simH = h; });
+        syncUI();
+        requestAnimationFrame(tick);
+      } catch (err) {
+        console.error('Simulation init error:', err);
+      }
+    });
+  </script>
+</body>
+</html>
